@@ -1115,9 +1115,35 @@
     if (!DB) return;
     const ROOT = 'r88v1/rooms';
     const rnd = (n) => { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
-    const urlOf = (path) => DB + '/' + path + '.json';
+    // ---- anonymous sign-in (each phone gets its own secret ID; no sign-up for the player) ----
+    const API_KEY = 'AIzaSyBV-z5qarpFIBzdRgPtF1ceAFvf2K8uLP8';
+    let idToken = '', refreshTok = '', tokenAt = 0, authP = null;
+    try { refreshTok = localStorage.getItem('r88_rt') || ''; } catch (e) {}
+    const keepRt = () => { try { localStorage.setItem('r88_rt', refreshTok); } catch (e) {} };
+    async function authCall(url, init) { const r = await fetch(url, init); if (!r.ok) throw new Error('auth ' + r.status); return r.json(); }
+    async function fetchToken() {
+      if (refreshTok) {
+        try {
+          const j = await authCall('https://securetoken.googleapis.com/v1/token?key=' + API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(refreshTok) });
+          idToken = j.id_token; refreshTok = j.refresh_token || refreshTok; tokenAt = Date.now() + (Number(j.expires_in || 3600) - 300) * 1000; keepRt(); return;
+        } catch (e) { refreshTok = ''; }
+      }
+      const j = await authCall('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) });
+      idToken = j.idToken; refreshTok = j.refreshToken; tokenAt = Date.now() + (Number(j.expiresIn || 3600) - 300) * 1000; keepRt();
+    }
+    function ensureAuth() {
+      if (Date.now() < tokenAt) return Promise.resolve();
+      if (!authP) {
+        authP = fetchToken().catch(() => { idToken = ''; tokenAt = Date.now() + 30000; })   // sign-in failed: carry on without it (works while the rules are still open)
+          .then(() => { authP = null; });
+      }
+      return authP;
+    }
+    ensureAuth();
+    const urlOf = (path) => DB + '/' + path + '.json' + (idToken ? '?auth=' + encodeURIComponent(idToken) : '');
 
     async function fx(method, path, body, timeoutMs) {
+      await ensureAuth();
       const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const tm = ctl ? setTimeout(() => ctl.abort(), timeoutMs || 12000) : null;
       try {
@@ -1150,19 +1176,24 @@
     class Inbox {
       constructor(path, onMsg, onState) {
         this.path = path; this.onMsg = onMsg; this.onState = onState || (() => {});
-        this.seen = new Set(); this.del = []; this.delTimer = null; this.es = null; this.closed = false; this.start();
+        this.seen = new Set(); this.del = []; this.delTimer = null; this.es = null; this.closed = false; this._gen = 0; Inbox.all.add(this); this.start();
       }
       start() {
         if (this.closed) return;
         try { if (this.es) this.es.close(); } catch (e) {}
-        const es = new EventSource(urlOf(this.path));
-        this.es = es;
-        es.addEventListener('open', () => { if (this.es === es) this.onState('open'); });
-        es.addEventListener('put', (ev) => this.handle(ev));
-        es.addEventListener('patch', (ev) => this.handle(ev));
-        es.addEventListener('cancel', () => { if (this.es === es) this.onState('error'); });
-        es.addEventListener('auth_revoked', () => { if (this.es === es) this.onState('error'); });
-        es.onerror = () => { if (this.es === es) this.onState('error'); };
+        this.es = null;
+        const gen = ++this._gen;
+        ensureAuth().then(() => {
+          if (this.closed || gen !== this._gen) return;
+          const es = new EventSource(urlOf(this.path));
+          this.es = es;
+          es.addEventListener('open', () => { if (this.es === es) this.onState('open'); });
+          es.addEventListener('put', (ev) => this.handle(ev));
+          es.addEventListener('patch', (ev) => this.handle(ev));
+          es.addEventListener('cancel', () => { if (this.es === es) this.onState('error'); });
+          es.addEventListener('auth_revoked', () => { if (this.es === es) { this.onState('error'); this.restart(); } });
+          es.onerror = () => { if (this.es === es) this.onState('error'); };
+        });
       }
       restart() { this.start(); }
       handle(ev) {
@@ -1190,12 +1221,16 @@
         fx('PATCH', this.path, o).catch(() => {});
       }
       close() {
-        this.closed = true;
+        this.closed = true; Inbox.all.delete(this);
         try { if (this.es) this.es.close(); } catch (e) {}
         this.es = null;
         if (this.delTimer) { clearTimeout(this.delTimer); this.delTimer = null; }
       }
     }
+
+    Inbox.all = new Set();
+    // the sign-in pass lasts about an hour: renew it every 40 minutes and reconnect the open mailboxes
+    setInterval(() => { tokenAt = 0; ensureAuth().then(() => Inbox.all.forEach(i => { try { i.restart(); } catch (e) {} })); }, 40 * 60 * 1000);
 
     class RelayConn {
       constructor(peer, remoteId, cid, sendPath) {
@@ -1430,6 +1465,7 @@
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
           <div class="room-pill" id="roomCodeBadge" title="Tap to copy" style="display:none;"></div>
           <button type="button" class="room-share-btn" id="roomShareBtn" style="display:none;">📤 Share code</button>
+          <button type="button" class="room-share-btn" id="roomWaBtn" style="display:none;">🟢 WhatsApp</button>
         </div>
       </div>
 
@@ -6908,8 +6944,20 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     // ===== Join box, share code, room code during the match, owner crown, late joiners =====
     let joinPopupOpen = false;
 
+    function gameLink() {
+      try {
+        if (!/^https?:/.test(location.protocol) || /^(localhost|127\.|192\.168\.)/.test(location.hostname)) return '';
+        return location.origin + location.pathname.replace(/index\.html$/, '');
+      } catch (e) { return ''; }
+    }
     function roomShareText() {
-      return `Join my Royal 88 room! 🃏\nRoom code: ${online.roomCode}\nOpen Royal 88 → Join with Room Code`;
+      const link = gameLink();
+      return `Join my Royal 88 room! 🃏\nRoom code: ${online.roomCode}\n` + (link ? `Play here: ${link}\nOpen it → Join with Room Code` : 'Open Royal 88 → Join with Room Code');
+    }
+    function shareWhatsApp() {
+      if (!online.enabled || !online.roomCode) return;
+      const url = 'https://wa.me/?text=' + encodeURIComponent(roomShareText());
+      try { window.open(url, '_blank'); } catch (e) { location.href = url; }
     }
 
     function shareRoomCode() {
@@ -6935,6 +6983,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       const creating = Boolean(badge && (badge.textContent || '').startsWith('Creating'));
       const sb = document.getElementById('roomShareBtn');
       if (sb) sb.style.display = (live && !creating && badge && badge.style.display !== 'none') ? '' : 'none';
+      const wb = document.getElementById('roomWaBtn');
+      if (wb) wb.style.display = (live && !creating && badge && badge.style.display !== 'none') ? '' : 'none';
       document.querySelectorAll('.room-code-strip').forEach(el => {
         el.style.display = (live && !creating) ? 'flex' : 'none';
         const b = el.querySelector('b');
@@ -6955,6 +7005,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       });
       const sb = document.getElementById('roomShareBtn');
       if (sb) sb.addEventListener('click', shareRoomCode);
+      const wb = document.getElementById('roomWaBtn');
+      if (wb) wb.addEventListener('click', shareWhatsApp);
     })();
 
     // ---- Join popup (home screen) ----
@@ -7431,7 +7483,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
 
         function playSound(name, vol) {
           if (!sfxOn() || document.visibilityState === 'hidden') return;
-          vol = vol == null ? 1 : vol;
+          vol = (vol == null ? 1 : vol) * (name === 'turn_alert' ? 1 : (window.__r88Duck || 1));
           const c = getCtx();
           if (c && bufs[name]) {
             try {
@@ -7814,6 +7866,9 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     '#r88Voice .vbtn:disabled{opacity:.6}' +
     '#r88Voice .vmute{width:100%;background:#232E66;border:1px solid rgba(159,176,232,.35);color:#E5E9FF;font-weight:800;border-radius:12px;padding:11px;font-size:15px;margin:0 0 10px}' +
     '#r88Voice .vmute.on{background:#7f1d1d;border-color:#ef4444}' +
+    '#r88Voice .pl{flex-wrap:wrap}' +
+    '#r88Voice .pl .vs{flex:1 0 100%;display:flex;align-items:center;gap:8px;font-size:12px;color:#9FB0E8}' +
+    '#r88Voice .pl .vs input{flex:1;min-width:0;accent-color:#F4B429}' +
     '#r88Voice .pl .off{color:#9FB0E8;font-size:12px}' +
     '#r88Sheet .chips button.em{font-size:22px;padding:3px 9px;line-height:1.2}' +
     '#r88Big{position:fixed;left:0;right:0;top:34%;z-index:900;display:flex;justify-content:center;gap:14px;pointer-events:none}' +
@@ -7830,7 +7885,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
     var box = el('<div id="r88Chat"><div class="cmsgs"></div><div class="cbtns"><button class="cbtn" id="r88ChatBtn" type="button" aria-label="Chat">💬<span class="bd"></span></button><button class="cbtn" id="r88MicBtn" type="button" aria-label="Voice">🎙</button></div></div>');
     var sheet = el('<div id="r88Sheet" class="r88sheet"><div class="box"><div class="hd"><span>💬 Chat</span><button type="button" class="x">✕</button></div><div class="turn">🔔 It\'s your turn! Tap here to close and play</div><div class="list"></div><div class="chips"></div><div class="inp"><input type="text" maxlength="80" placeholder="Type a message" enterkeyhint="send"><button type="button">Send</button></div></div></div>');
-    var voice = el('<div id="r88Voice" class="r88sheet"><div class="box"><div class="hd"><span>🎙 Voice call</span><button type="button" class="x">✕</button></div><div class="turn">🔔 It\'s your turn! Tap here to close and play</div><div class="vst"></div><button type="button" class="vbtn">🎧 Join voice</button><button type="button" class="vmute" style="display:none">🎙 Mute myself</button><div class="plist"></div><div class="lg">🔊 speaking &nbsp; 🔇 muted &nbsp; 🎙 in call, quiet<br>Joining is optional. You can leave and join again any time. Sound plays on your phone\'s current output (speaker, or a Bluetooth headset if connected). Only the room owner sees the Mute buttons for others.</div></div></div>');
+    var voice = el('<div id="r88Voice" class="r88sheet"><div class="box"><div class="hd"><span>🎙 Voice call</span><button type="button" class="x">✕</button></div><div class="turn">🔔 It\'s your turn! Tap here to close and play</div><div class="vst"></div><button type="button" class="vbtn">🎧 Join voice</button><div class="opt"><button type="button" data-q="best">🎧 Best sound</button><button type="button" data-q="bal">Balanced</button></div><button type="button" class="vmute" style="display:none">🎙 Mute myself</button><div class="plist"></div><div class="lg">🔊 speaking &nbsp; 🔇 muted &nbsp; 🎙 in call, quiet<br>💡 Tip: earphones give the clearest sound and no echo.<br>Joining is optional. You can leave and join again any time. Sound plays on your phone\'s current output (speaker, or a Bluetooth headset if connected). Only the room owner sees the Mute buttons for others.</div></div></div>');
     var trump = el('<div id="r88Trump"><div class="box"><div style="font-size:34px">👑</div><div class="t1">You won the bid!</div><div class="t2" style="font-size:14px;margin-bottom:4px"></div><div style="font-size:13px;color:#9FB0E8">Choose your trump card from your hand</div><button type="button">OK, choose card</button></div></div>');
     document.body.appendChild(box); document.body.appendChild(sheet); document.body.appendChild(voice); document.body.appendChild(trump);
     var msgsEl = box.querySelector('.cmsgs'), btn = document.getElementById('r88ChatBtn'), micBtn = document.getElementById('r88MicBtn'), badge = box.querySelector('.bd');
@@ -7882,7 +7937,17 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
 
     // ================= VOICE CALL (Agora + small token maker on Cloudflare) =================
     var VCFG = { api: 'https://royal88-token.elementgate007.workers.dev', sdk: 'https://download.agora.io/sdk/release/AgoraRTC_N-4.24.8.js' };
-    var V = { state: 'off', client: null, mic: null, users: {}, speak: {}, self: false, forced: false, room: '', msg: '', pres: '' };
+    var V = { vol: {}, state: 'off', client: null, mic: null, users: {}, speak: {}, self: false, forced: false, room: '', msg: '', pres: '' };
+    var VQ = 'best'; try { VQ = localStorage.getItem('r88_vq') === 'bal' ? 'bal' : 'best'; } catch (e) {}
+    function drawQ() { [].forEach.call(voice.querySelectorAll('.opt button[data-q]'), function (b) { b.classList.toggle('on', b.getAttribute('data-q') === VQ); }); }
+    [].forEach.call(voice.querySelectorAll('.opt button[data-q]'), function (b) {
+      b.onclick = function () {
+        var q = b.getAttribute('data-q'); if (q === VQ) return; VQ = q;
+        try { localStorage.setItem('r88_vq', q); } catch (e) {}
+        drawQ(); toast(q === 'best' ? 'Best sound' : 'Balanced sound');
+        if (V.state === 'on') { vLeave(); setTimeout(vJoin, 400); }   // rejoin so the new quality applies
+      };
+    });
     function vList() { try { return online.vMuted || []; } catch (e) { return []; } }
     function vIcon(seat) {
       var uid = seat + 1, u = V.users[uid], inCall = seat === me() ? V.state === 'on' : !!u;
@@ -7905,8 +7970,15 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       try { if (V.client) { V.client.removeAllListeners(); V.client.leave(); } } catch (e) {}
       V.mic = null; V.client = null; V.users = {}; V.speak = {};
     }
-    function vLeave() { vCleanup(); V.state = 'off'; V.msg = ''; V.forced = false; drawVoice(); }
-    function vInterrupted(msg) { vCleanup(); V.state = 'rejoin'; V.msg = msg + ' Tap Rejoin.'; toast(msg); drawVoice(); }
+    var wl = null;
+    function wlOn() { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request('screen').then(function (l) { wl = l; l.addEventListener('release', function () { wl = null; }); }).catch(function () {}); } catch (e) {} }
+    function wlOff() { try { if (wl) { wl.release(); wl = null; } } catch (e) {} }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && V.state === 'on') wlOn(); });
+    function vLeave() { wlOff(); window.__r88Duck = 1; vCleanup(); V.state = 'off'; V.msg = ''; V.forced = false; drawVoice(); }
+    function vInterrupted(msg) { wlOff(); window.__r88Duck = 1; vCleanup(); V.state = 'rejoin'; V.msg = msg + ' Tap Rejoin.'; toast(msg); drawVoice(); }
+    function vApplyVol() {
+      try { (V.client && V.client.remoteUsers || []).forEach(function (ru) { var v = V.vol[ru.uid - 1]; if (v != null && ru.audioTrack) ru.audioTrack.setVolume(v); }); } catch (e) {}
+    }
     function vApplyMute() {
       if (!V.mic) return;
       var f = vList().indexOf(me()) >= 0, want = V.self || f;
@@ -7941,14 +8013,14 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         stage = 'join';
         return c.join(j.appId, chan, j.token, uid).then(function () {
           stage = 'mic';
-          return AgoraRTC.createMicrophoneAudioTrack({ AEC: true, ANS: true, AGC: true });
+          return AgoraRTC.createMicrophoneAudioTrack(VQ === 'best' ? { encoderConfig: 'high_quality', AEC: true, ANS: true, AGC: false } : { encoderConfig: 'music_standard', AEC: true, ANS: true, AGC: true });
         }).then(function (t) {
           V.mic = t; t.on('track-ended', function () { if (V.state === 'on') vInterrupted('Your mic stopped (maybe a phone call).'); });
           stage = 'publish';
           return c.publish([t]);
         });
       }).then(function () {
-        V.state = 'on'; V.msg = ''; V.forced = false; if (V.mic) V.mic._r88m = undefined; vApplyMute(); fx('haptic', 'tap'); drawVoice();
+        V.state = 'on'; V.msg = ''; V.forced = false; if (V.mic) V.mic._r88m = undefined; vApplyMute(); wlOn(); fx('haptic', 'tap'); drawVoice();
       }).catch(function (e) {
         var m = String((e && (e.name || e.code || e.message)) || ''), perm = /NotAllowed|PERMISSION|DENIED/i.test(m);
         vCleanup(); V.state = 'off';
@@ -7969,7 +8041,10 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         if (V.client) {
           var nu = {}; (V.client.remoteUsers || []).forEach(function (ru) { nu[ru.uid] = { muted: !!ru.audioMuted }; }); V.users = nu;
         }
-        vApplyMute();
+        vApplyMute(); vApplyVol();
+        var nowT = Date.now(), talk = false;
+        if (V.state === 'on') Object.keys(V.speak).forEach(function (k) { if (V.speak[k] > nowT) talk = true; });
+        window.__r88Duck = talk ? 0.3 : 1;
         var pres = '', ics = [];
         for (var i = 0; i < 6; i++) { var ic = vIcon(i); ics.push(ic); pres += ic ? '1' : '0'; }
         if (pres !== V.pres) {
@@ -7982,6 +8057,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     }
 
     function drawVoice() {
+      drawQ();
       var owner = false; try { owner = online.isHost; } catch (e) {}
       var st = V.state, vb = voice.querySelector('.vbtn'), mb = voice.querySelector('.vmute'), ss = voice.querySelector('.vst');
       vb.textContent = st === 'on' ? '🚪 Leave voice' : (st === 'joining' ? 'Connecting…' : (st === 'rejoin' ? '🔄 Rejoin voice' : '🎧 Join voice'));
@@ -7995,9 +8071,13 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         if (s.role !== 'Human') return;
         var ic = vIcon(i), forced = vList().indexOf(i) >= 0;
         pl += '<div class="pl"><span class="n" style="color:' + col(s.team) + '">' + esc(i === me() ? 'You' : s.name) + '</span>' + (ic ? '<span>' + ic + '</span>' : '<span class="off">not in call</span>') +
-          (owner && i !== me() ? '<button type="button" data-m="' + i + '">' + (forced ? 'Unmute' : 'Mute') + '</button>' : '') + '</div>';
+          (owner && i !== me() ? '<button type="button" data-m="' + i + '">' + (forced ? 'Unmute' : 'Mute') + '</button>' : '') +
+          (ic && i !== me() ? '<div class="vs">🔈<input type="range" min="0" max="200" step="5" data-v="' + i + '" value="' + (V.vol[i] == null ? 100 : V.vol[i]) + '">🔊 <b>' + (V.vol[i] == null ? 100 : V.vol[i]) + '%</b></div>' : '') + '</div>';
       }); } catch (e) {}
       voice.querySelector('.plist').innerHTML = pl || '<div class="lg">No players yet</div>';
+      [].forEach.call(voice.querySelectorAll('input[data-v]'), function (r) {
+        r.oninput = function () { var sd = parseInt(r.getAttribute('data-v'), 10); V.vol[sd] = parseInt(r.value, 10); r.parentNode.querySelector('b').textContent = r.value + '%'; vApplyVol(); };
+      });
       [].forEach.call(voice.querySelectorAll('[data-m]'), function (b) {
         b.onclick = function () {
           var seat = parseInt(b.getAttribute('data-m'), 10), l = vList().slice(), k = l.indexOf(seat);
@@ -8091,6 +8171,10 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         var mine = myTurn();
         if (mine && !wasMine && (open || voiceOpen)) { fx('sound', 'turn_alert'); fx('haptic', 'turn'); }
         wasMine = mine;
+        if (mine) {
+          if (!poll._t0) { poll._t0 = Date.now(); poll._reps = 0; }
+          if (!open && !voiceOpen && poll._reps < 2 && Date.now() - poll._t0 > 15000 * (poll._reps + 1)) { poll._reps++; fx('sound', 'turn_alert'); fx('haptic', 'turn'); }
+        } else { poll._t0 = 0; }
         [].forEach.call(document.querySelectorAll('.r88sheet .turn'), function (t) { var d = (mine && (open || voiceOpen)) ? 'block' : 'none'; if (t.style.display !== d) t.style.display = d; });
 
         // pop-up for the bid winner
