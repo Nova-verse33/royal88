@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="r88-build" content="dec20d" />
+  <meta name="r88-build" content="dec20f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -272,8 +272,18 @@
     .lobby-screen .team-heads div { text-align: center; font-family: 'Cinzel', serif; font-weight: 800; font-size: 14px; letter-spacing: .12em; padding-bottom: 3px; }
     .lobby-screen .team-heads .th1 { color: #3B82F6; border-bottom: 2px solid #3B82F6; }
     .lobby-screen .team-heads .th2 { color: #FB7185; border-bottom: 2px solid #FB7185; }
-    .lobby-screen .seats-grid { gap: 10px; }
-    .lobby-screen .seat-card { padding: 14px 10px; gap: 9px; }
+    .lobby-screen .seats-grid { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lobby-screen .lobby-header { margin-bottom: 20px; }
+    @media (max-height: 640px) { .lobby-screen .lobby-header { margin-bottom: 10px; } .lobby-screen .seats-grid { gap: 7px; } .lobby-screen .seat-card { padding: 6px 8px !important; } #fillBotsBtn { padding: 6px; } .lobby-screen { gap: 5px; } }
+    .lobby-screen .team-heads { margin-bottom: 2px !important; }
+    .lobby-screen .seat-card { min-width: 0; }
+    .lobby-screen .seat-card > div:last-child .seat-role-btn { flex: 1; min-width: 0; justify-content: center; text-align: center; }
+    #fillBotsBtn { width: 100%; padding: 9px; border-radius: 12px; background: rgba(24,34,80,.92); border: 1.5px solid rgba(244,180,41,.45); color: #E5E9FF; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+    .home-screen .btn-gold-primary { padding: 9px 14px; font-size: 14px; }
+    .home-screen .btn-navy-option { padding: 8px 14px; font-size: 13.5px; }
+    .home-screen .mode-actions { gap: 7px; }
+    .home-screen .mode-icon-chip { width: 22px; height: 22px; }
+    .lobby-screen .seat-card { padding: 12px 10px; gap: 9px; }
     .lobby-screen .seat-top .team-tag-1, .lobby-screen .seat-top .team-tag-2 { display: none; }
     .lobby-screen .seat-card > div:last-child { flex-wrap: nowrap !important; gap: 4px !important; }
     .lobby-screen .seat-role-btn { padding: 4px 6px !important; font-size: 11px !important; white-space: nowrap; }
@@ -1435,22 +1445,22 @@
       <div class="crest-wrap" style="margin-top:28px;">
         <!-- Fanned 4 cards bigger and slightly lower (2♠, 3♥, J♦, 9♣) -->
         <div style="display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-bottom:16px;padding-top:18px;">
-          <div style="width:63px;height:87px;background:#FAF8F3;color:#111827;border-radius:8px;border:1.5px solid #D1D5DB;box-shadow:0 6px 14px rgba(0,0,0,0.45);padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;position:relative;transform:rotate(-13deg) translateY(5px);">
+          <div style="width:66px;height:91px;background:#FAF8F3;color:#111827;border-radius:8px;border:1.5px solid #D1D5DB;box-shadow:0 6px 14px rgba(0,0,0,0.45);padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;position:relative;transform:rotate(-13deg) translateY(5px);">
             <div style="font-size:13px;font-weight:800;line-height:1;color:#111827;">2<span style="display:block;font-size:10px;">♠</span></div>
             <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:#111827;">♠</div>
             <div style="height:10px;"></div>
           </div>
-          <div style="width:63px;height:89px;background:#FAF8F3;color:#C81E1E;border-radius:8px;border:1.5px solid #D1D5DB;box-shadow:0 6px 14px rgba(0,0,0,0.45);padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;position:relative;transform:rotate(-4deg) translateY(0px);">
+          <div style="width:66px;height:93px;background:#FAF8F3;color:#C81E1E;border-radius:8px;border:1.5px solid #D1D5DB;box-shadow:0 6px 14px rgba(0,0,0,0.45);padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;position:relative;transform:rotate(-4deg) translateY(0px);">
             <div style="font-size:13px;font-weight:800;line-height:1;color:#C81E1E;">3<span style="display:block;font-size:10px;">♥</span></div>
             <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:#C81E1E;">♥</div>
             <div style="height:10px;"></div>
           </div>
-          <div style="width:63px;height:89px;background:#FAF8F3;color:#C81E1E;border-radius:8px;border:1.5px solid #D1D5DB;box-shadow:0 6px 14px rgba(0,0,0,0.45);padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;position:relative;transform:rotate(4deg) translateY(0px);">
+          <div style="width:66px;height:93px;background:#FAF8F3;color:#C81E1E;border-radius:8px;border:1.5px solid #D1D5DB;box-shadow:0 6px 14px rgba(0,0,0,0.45);padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;position:relative;transform:rotate(4deg) translateY(0px);">
             <div style="font-size:13px;font-weight:800;line-height:1;color:#C81E1E;">J<span style="display:block;font-size:10px;">♦</span></div>
             <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:#C81E1E;">♦</div>
             <div style="height:10px;"></div>
           </div>
-          <div style="width:63px;height:87px;background:#FAF8F3;color:#111827;border-radius:8px;border:1.5px solid #D1D5DB;box-shadow:0 6px 14px rgba(0,0,0,0.45);padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;position:relative;transform:rotate(13deg) translateY(5px);">
+          <div style="width:66px;height:91px;background:#FAF8F3;color:#111827;border-radius:8px;border:1.5px solid #D1D5DB;box-shadow:0 6px 14px rgba(0,0,0,0.45);padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;position:relative;transform:rotate(13deg) translateY(5px);">
             <div style="font-size:13px;font-weight:800;line-height:1;color:#111827;">9<span style="display:block;font-size:10px;">♣</span></div>
             <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:#111827;">♣</div>
             <div style="height:10px;"></div>
@@ -1495,7 +1505,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 20 d</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 20 f</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -1513,6 +1523,7 @@
 
       <div class="team-heads"><div class="th1">TEAM 1</div><div class="th2">TEAM 2</div></div>
       <div class="seats-grid" id="lobbySeatsGrid"></div>
+      <button type="button" id="fillBotsBtn">🤖 Fill empty seats with bots</button>
 
       <div id="onlineJoinBox" style="display:none;background:rgba(16,23,56,0.95);border:1.5px solid var(--gold);border-radius:12px;padding:10px;gap:8px;flex-direction:column;">
         <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);">🌐 Join Friend's Room</div>
@@ -2430,10 +2441,10 @@
         markSeatAway(seatIdx, verb);
       } else {
         const st = seatsData[seatIdx];
-        st.joined = true;
-        st.role = 'Bot';                 // seat goes back to a bot (default)
+        st.joined = false;
+        st.role = 'Human';               // seat goes back to an open seat (default)
         st.away = false;
-        st.name = `Bot ${seatIdx + 1}`;
+        st.name = `Player ${seatIdx + 1}`;
         online.seatDevice[seatIdx] = null;
         refreshAllSeatViews();
         broadcastLobbyAndState();
@@ -2603,9 +2614,9 @@
       seatsData[0].name = document.getElementById('playerNameInput')?.value.trim() || 'Player 1';
       for (let i = 1; i < 6; i++) {
         seatsData[i].team = (i % 2 === 0) ? 1 : 2;
-        seatsData[i].role = 'Bot';          // empty seats are bots by default; a friend who joins takes a bot seat
-        seatsData[i].joined = true;
-        seatsData[i].name = `Bot ${i + 1}`;
+        seatsData[i].role = 'Human';        // empty seats are open for friends; the owner can fill the rest with bots before starting
+        seatsData[i].joined = false;
+        seatsData[i].name = `Player ${i + 1}`;
       }
       }
 
@@ -3354,8 +3365,8 @@
 
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               ${isHost ? `
-                ${!occupiedHuman ? `
-                  <button class="seat-role-btn ${s.role === 'Bot' ? 'bot' : ''}" data-toggle-bot-idx="${idx}">
+                ${s.role === 'Bot' ? `
+                  <button class="seat-role-btn bot" data-toggle-bot-idx="${idx}">
                     ${s.role === 'Bot' ? '👤 Set Human' : '🤖 Switch to Bot'}
                   </button>
                 ` : ''}
@@ -3506,9 +3517,9 @@
                 online.peerConns.delete(peerId);
               }
             }
-            seatsData[i].role = 'Bot';
-            seatsData[i].joined = true;
-            seatsData[i].name = `Bot ${i + 1}`;
+            seatsData[i].role = 'Human';
+            seatsData[i].joined = false;
+            seatsData[i].name = `Player ${i + 1}`;
             renderLobby();
             updateTopScoreBars();
             if (online.enabled) broadcastLobbyAndState();
@@ -3521,17 +3532,19 @@
       const allHumansJoined = humanSeats.every(s => s.joined !== false);
       const isBalanced3v3 = team1Count === 3 && team2Count === 3;
       const ownerIsHuman = seatsData[state.ownerSeatIdx]?.role === 'Human';
-      const canStartMatch = allHumansJoined && isBalanced3v3 && ownerIsHuman;
+      const openCount = humanSeats.filter(s => s.joined === false).length;
+      const canStartMatch = isBalanced3v3 && ownerIsHuman;
 
+      const fillBtn = document.getElementById('fillBotsBtn');
+      if (fillBtn) fillBtn.style.display = (!isGuest && humanSeats.some(x => x.joined === false)) ? '' : 'none';
       const statusBanner = document.getElementById('lobbyStatusBanner');
       const startBtn = document.getElementById('lobbyStartBtn');
 
       if (statusBanner) {
         if (!allHumansJoined) {
-          const waitingCount = humanSeats.filter(s => s.joined === false).length;
-          statusBanner.style.color = '#FCA5A5';
-          statusBanner.style.borderColor = 'rgba(248, 113, 113, 0.45)';
-          statusBanner.textContent = `Waiting for ${waitingCount} open human seat(s) or switch to Bot · Teams: ${team1Count}v${team2Count}`;
+          statusBanner.style.color = '#FCD34D';
+          statusBanner.style.borderColor = 'rgba(251, 191, 36, 0.45)';
+          statusBanner.textContent = `${openCount} seat(s) still open · you can wait for friends or start with bots`;
         } else if (!isBalanced3v3) {
           statusBanner.style.color = '#FCD34D';
           statusBanner.style.borderColor = 'rgba(251, 191, 36, 0.45)';
@@ -3550,9 +3563,7 @@
           startBtn.style.display = '';
           startBtn.disabled = !canStartMatch;
           startBtn.style.opacity = canStartMatch ? '1' : '0.5';
-          startBtn.textContent = !allHumansJoined
-            ? `Open Slots Remaining (${humanSeats.filter(s => s.joined !== false).length}/${humanSeats.length})`
-            : !isBalanced3v3
+          startBtn.textContent = !isBalanced3v3
               ? `Need 3 vs 3 Teams (${team1Count} vs ${team2Count})`
               : `Start Match (3 vs 3 Ready)`;
         }
@@ -6730,22 +6741,38 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     });
 
     document.getElementById('btnHomeSettings').addEventListener('click', () => showScreen('settings'));
+    document.getElementById('fillBotsBtn').addEventListener('click', () => {
+      if (online.enabled && !online.isHost) return;
+      seatsData.forEach((x, i) => { if (i !== state.ownerSeatIdx && x.role === 'Human' && x.joined === false) { x.role = 'Bot'; x.joined = true; x.name = `Bot ${i + 1}`; } });
+      renderLobby(); updateTopScoreBars();
+      if (online.enabled) broadcastLobbyAndState();
+    });
     document.getElementById('lobbyStartBtn').addEventListener('click', () => {
       if (online.enabled && !online.isHost) {
         setOnlineStatus('Only the room host can start the match.');
         return;
       }
-      const allHumansJoined = seatsData.filter(s => s.role === 'Human').every(s => s.joined !== false);
+      const openIdx = seatsData.map((x, i) => (x.role === 'Human' && x.joined === false) ? i : -1).filter(i => i >= 0);
       const t1 = seatsData.filter(s => s.team === 1).length;
       const t2 = seatsData.filter(s => s.team === 2).length;
-      if (!allHumansJoined || t1 !== 3 || t2 !== 3) {
+      if (t1 !== 3 || t2 !== 3) {
         renderLobby();
         return;
       }
-      startNewRound(false);
-      if (online.enabled && online.isHost) {
-        broadcastLobbyAndState();
+      const go = () => {
+        openIdx.forEach(i => { seatsData[i].role = 'Bot'; seatsData[i].joined = true; seatsData[i].name = `Bot ${i + 1}`; });
+        renderLobby();
+        startNewRound(false);
+        if (online.enabled && online.isHost) {
+          broadcastLobbyAndState();
+        }
+      };
+      if (openIdx.length) {
+        const n = openIdx.length;
+        showConfirm(n === 1 ? '1 seat is empty' : `${n} seats are empty`, n === 1 ? 'Start the game with 1 bot?' : `Start the game with ${n} bots?`, 'Start with bots', go, 'Wait');
+        return;
       }
+      go();
     });
 
     // Penalty target: owner-only (hidden for joinees). Same value everywhere (Settings + 6-seat lobby),
@@ -7170,6 +7197,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       ov.innerHTML = '<div role="dialog" aria-modal="true" style="position:relative;max-width:340px;width:100%;background:linear-gradient(180deg,#1B2559 0%,#141C45 100%);border:1.5px solid var(--gold);border-radius:16px;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.55);">'
         + '<button type="button" id="joinPopupBack" class="r88-ios-back" aria-label="Back" style="position:absolute;left:8px;top:6px;background:none;border:0;color:var(--gold);font-size:34px;line-height:1;padding:2px 10px;">&#8249;</button>'
         + '<div style="font-family:Cinzel,serif;font-weight:800;font-size:18px;color:var(--gold);margin-bottom:6px;">Join a Room</div>'
+        + '<div style="font-size:12px;color:var(--muted);margin-bottom:4px;text-align:left;">Your name</div>'
+        + '<input id="joinPopupName" class="name-input" type="text" maxlength="16" autocomplete="off" placeholder="Your name" style="font-size:16px;margin-bottom:10px;" />'
         + '<div style="font-size:13px;color:var(--muted);margin-bottom:12px;">Enter the 6-digit room code</div>'
         + '<input id="joinPopupInput" class="name-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="______" style="text-align:center;font-size:24px;letter-spacing:0.35em;font-weight:800;padding:10px 8px;margin-bottom:8px;" />'
         + '<div id="joinPopupStatus" style="min-height:16px;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:10px;"></div>'
@@ -7179,8 +7208,14 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       const inp = ov.querySelector('#joinPopupInput');
       const go = ov.querySelector('#joinPopupGo');
       if (window.__r88PrefillRoom) { inp.value = window.__r88PrefillRoom; window.__r88PrefillRoom = ''; }
+      const nameInp = ov.querySelector('#joinPopupName');
+      const homeNameInp = document.getElementById('playerNameInput');
+      if (nameInp && homeNameInp) { const cur = (homeNameInp.value || '').trim(); nameInp.value = (cur === 'Player 1') ? '' : cur; }
       const doJoin = () => {
         const code = (inp.value || '').replace(/\D/g, '');
+        const nm = nameInp ? nameInp.value.trim() : '';
+        if (nameInp && !nm) { setJoinPopupStatus('Please type your name.', true); try { nameInp.focus(); } catch (e) {} return; }
+        if (nm && homeNameInp) { homeNameInp.value = nm; homeNameInp.dispatchEvent(new Event('input', { bubbles: true })); }
         if (code.length !== 6) { setJoinPopupStatus('Please enter the 6-digit room code.', true); return; }
         go.disabled = true; go.textContent = 'Joining…';
         setJoinPopupStatus('Connecting…', false);
@@ -7197,7 +7232,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         if (online.enabled && !online.isHost && !online.synced) teardownOnlineSession(0);
         closeJoinPopup();
       });
-      setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
+      setTimeout(() => { try { (nameInp && !nameInp.value ? nameInp : inp).focus(); } catch (e) {} }, 60);
     }
 
     // Link with a room code (…/?room=123456): open the Join box with the code already typed in
@@ -7205,7 +7240,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       try {
         const m = /[?&]room=(\d{6})/.exec(location.search);
         if (!m) return;
-        window.__r88PrefillRoom = m[1];
+        window.__r88PrefillRoom = m[1]; window.__r88FromLink = true;
         try { history.replaceState(null, '', location.pathname); } catch (e) {}
         setTimeout(() => { try { openJoinPopup(); } catch (e) {} }, 900);
       } catch (e) {}
@@ -7680,11 +7715,11 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
             if (!iosSwitch) {
               const l = document.createElement('label');
               l.setAttribute('aria-hidden', 'true');
-              l.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;';
+              l.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0.02;pointer-events:none;z-index:-1;';
               const i = document.createElement('input');
-              i.type = 'checkbox'; i.setAttribute('switch', '');
+              i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
               l.appendChild(i); document.body.appendChild(l);
-              iosSwitch = l;
+              iosSwitch = i;
             }
             iosSwitch.click();
           } catch (e) {}
@@ -7851,7 +7886,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         const AK = 'r88_name_asked', NK = 'r88_player_name';
         let asked = false, hasName = false;
         try { asked = Boolean(localStorage.getItem(AK)); hasName = Boolean((localStorage.getItem(NK) || '').trim()); } catch (e) {}
-        if (asked || hasName || online.enabled || document.getElementById('roomNoticeOverlay')) return;
+        if (asked || hasName || window.__r88FromLink || online.enabled || document.getElementById('roomNoticeOverlay')) return;
         const inp = document.getElementById('playerNameInput');
         if (!inp) return;
         const ov = document.createElement('div');
