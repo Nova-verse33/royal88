@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="r88-build" content="dec20f" />
+  <meta name="r88-build" content="dec20g" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -279,6 +279,14 @@
     .lobby-screen .seat-card { min-width: 0; }
     .lobby-screen .seat-card > div:last-child .seat-role-btn { flex: 1; min-width: 0; justify-content: center; text-align: center; }
     #fillBotsBtn { width: 100%; padding: 9px; border-radius: 12px; background: rgba(24,34,80,.92); border: 1.5px solid rgba(244,180,41,.45); color: #E5E9FF; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+    .lobby-screen .seat-card > div:last-child { display: flex !important; gap: 5px !important; }
+    .lobby-screen .seat-card > div:last-child button { flex: 1 1 0 !important; min-width: 0 !important; font-size: 11px !important; padding: 5px 4px !important; white-space: nowrap; }
+    .lobby-screen .penalty-section { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px !important; }
+    .lobby-screen .penalty-section .setting-group-label { text-align: left !important; margin: 0 !important; font-size: 12px; flex: 1; }
+    .lobby-screen .penalty-section .stepper-row { margin: 0 !important; gap: 8px !important; }
+    .lobby-screen .penalty-section .step-btn { width: 32px !important; height: 32px !important; }
+    .lobby-screen .penalty-section .penalty-input { width: 54px !important; min-width: 0 !important; font-size: 18px !important; padding: 3px 6px !important; }
+    #lobbyStartBtn:disabled { background: #2a3566 !important; color: #8793c9 !important; box-shadow: none !important; opacity: 1 !important; }
     .home-screen .btn-gold-primary { padding: 9px 14px; font-size: 14px; }
     .home-screen .btn-navy-option { padding: 8px 14px; font-size: 13.5px; }
     .home-screen .mode-actions { gap: 7px; }
@@ -1505,7 +1513,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 20 f</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 20 g</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -1523,7 +1531,7 @@
 
       <div class="team-heads"><div class="th1">TEAM 1</div><div class="th2">TEAM 2</div></div>
       <div class="seats-grid" id="lobbySeatsGrid"></div>
-      <button type="button" id="fillBotsBtn">🤖 Fill empty seats with bots</button>
+      <button type="button" id="fillBotsBtn">🤖 Switch all remaining seats to bots</button>
 
       <div id="onlineJoinBox" style="display:none;background:rgba(16,23,56,0.95);border:1.5px solid var(--gold);border-radius:12px;padding:10px;gap:8px;flex-direction:column;">
         <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);">🌐 Join Friend's Room</div>
@@ -1747,7 +1755,7 @@
         <div id="settingsOwnerOnlyNote" style="display:none;font-size:11.5px;color:var(--muted);text-align:center;font-weight:600;padding:2px 6px;">Penalty limit and bot speed can only be changed by the room owner.</div>
         <button class="btn-navy-option" id="settingsRecBtn" type="button" style="justify-content:center;border-color:rgba(244,180,41,.6);color:#F4B429;">📊 Friends Record</button>
         <button class="btn-gold-primary" id="settingsResumeBtn">Resume Game</button>
-        <button class="btn-navy-option" data-jump="home">Leave Match (Back to Home)</button>
+        <button class="btn-navy-option" id="settingsLeaveBtn" type="button">Leave Match (Back to Home)</button>
       </div>
     </section>
 
@@ -2490,9 +2498,10 @@
         return;
       }
       if (seat === -1) {
-        const message = state.matchStarted
-          ? 'This match has already started. Only players who were already in it can rejoin.'
-          : 'Room is full (6/6)';
+        const allSix = [0, 1, 2, 3, 4, 5].every(i => isSeatOccupiedByJoinedHuman(i));
+        const message = (allSix || !state.matchStarted)
+          ? 'All seats are full 6/6, No empty seats available.'
+          : 'This match has already started. Only players who were already in it can rejoin.';
         try { conn.send({ type: 'ERROR', message }); } catch (e) {}
         setTimeout(() => { try { conn.close(); } catch (e) {} }, 400);
         return;
@@ -3365,9 +3374,9 @@
 
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               ${isHost ? `
-                ${s.role === 'Bot' ? `
-                  <button class="seat-role-btn bot" data-toggle-bot-idx="${idx}">
-                    ${s.role === 'Bot' ? '👤 Set Human' : '🤖 Switch to Bot'}
+                ${(!occupiedHuman && idx !== state.ownerSeatIdx) ? `
+                  <button class="seat-role-btn ${s.role === 'Bot' ? 'bot' : ''}" data-toggle-bot-idx="${idx}">
+                    ${s.role === 'Bot' ? '🤖 Bot' : '👤 Human'}
                   </button>
                 ` : ''}
                 ${isSelectedSource ? `
@@ -3533,7 +3542,7 @@
       const isBalanced3v3 = team1Count === 3 && team2Count === 3;
       const ownerIsHuman = seatsData[state.ownerSeatIdx]?.role === 'Human';
       const openCount = humanSeats.filter(s => s.joined === false).length;
-      const canStartMatch = isBalanced3v3 && ownerIsHuman;
+      const canStartMatch = allHumansJoined && isBalanced3v3 && ownerIsHuman;
 
       const fillBtn = document.getElementById('fillBotsBtn');
       if (fillBtn) fillBtn.style.display = (!isGuest && humanSeats.some(x => x.joined === false)) ? '' : 'none';
@@ -3544,7 +3553,7 @@
         if (!allHumansJoined) {
           statusBanner.style.color = '#FCD34D';
           statusBanner.style.borderColor = 'rgba(251, 191, 36, 0.45)';
-          statusBanner.textContent = `${openCount} seat(s) still open · you can wait for friends or start with bots`;
+          statusBanner.textContent = `${openCount} seat(s) still open · wait for friends or switch them to bots`;
         } else if (!isBalanced3v3) {
           statusBanner.style.color = '#FCD34D';
           statusBanner.style.borderColor = 'rgba(251, 191, 36, 0.45)';
@@ -3563,9 +3572,9 @@
           startBtn.style.display = '';
           startBtn.disabled = !canStartMatch;
           startBtn.style.opacity = canStartMatch ? '1' : '0.5';
-          startBtn.textContent = !isBalanced3v3
+          startBtn.textContent = (!allHumansJoined ? `Start Match (${openCount} seat${openCount === 1 ? '' : 's'} open)` : !isBalanced3v3
               ? `Need 3 vs 3 Teams (${team1Count} vs ${team2Count})`
-              : `Start Match (3 vs 3 Ready)`;
+              : `Start Match (3 vs 3 Ready)`);
         }
       }
     }
@@ -4017,6 +4026,7 @@
     document.getElementById('dealBtn')?.addEventListener('click', dealPressed);
 
     function startNewRound(rotateDealer = false) {
+      window.__r88Rec = false;
       state.matchStarted = true;
       clearTimers();
       syncPlayerNameFromInput();
@@ -4987,11 +4997,11 @@
       }
 
       gameOverState = state.teamPenalties[1] >= state.penaltyTarget || state.teamPenalties[2] >= state.penaltyTarget;
-      if (gameOverState) { try { window.r88RecordGame && window.r88RecordGame(); } catch (e) {} }
 
       const myTeam = seatsData[getLocalSeatIdx()]?.team || 1;
       const oppMyTeam = myTeam === 1 ? 2 : 1;
       const roundWinnerTeam = wonContract ? bidderTeam : oppTeam;
+      try { window.r88RecordGame && window.r88RecordGame(roundWinnerTeam); } catch (e) {}
       const myTeamWonRound = roundWinnerTeam === myTeam;
 
       const banner = document.querySelector('#verdictTabPanel .defeat-banner');
@@ -6755,21 +6765,19 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       const openIdx = seatsData.map((x, i) => (x.role === 'Human' && x.joined === false) ? i : -1).filter(i => i >= 0);
       const t1 = seatsData.filter(s => s.team === 1).length;
       const t2 = seatsData.filter(s => s.team === 2).length;
-      if (t1 !== 3 || t2 !== 3) {
+      if (openIdx.length || t1 !== 3 || t2 !== 3) {
         renderLobby();
         return;
       }
       const go = () => {
-        openIdx.forEach(i => { seatsData[i].role = 'Bot'; seatsData[i].joined = true; seatsData[i].name = `Bot ${i + 1}`; });
-        renderLobby();
         startNewRound(false);
         if (online.enabled && online.isHost) {
           broadcastLobbyAndState();
         }
       };
-      if (openIdx.length) {
-        const n = openIdx.length;
-        showConfirm(n === 1 ? '1 seat is empty' : `${n} seats are empty`, n === 1 ? 'Start the game with 1 bot?' : `Start the game with ${n} bots?`, 'Start with bots', go, 'Wait');
+      const nBots = seatsData.filter(x => x.role === 'Bot').length;
+      if (nBots) {
+        showConfirm(nBots === 1 ? '1 seat is a bot' : `${nBots} seats are bots`, nBots === 1 ? 'Start the game with 1 bot?' : `Start the game with ${nBots} bots?`, 'Start with bots', go, 'Wait');
         return;
       }
       go();
@@ -7009,6 +7017,11 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         showScreen('home');
       });
     }
+    document.getElementById('settingsLeaveBtn')?.addEventListener('click', () => {
+      if (state.matchStarted) { confirmLeaveGame(); return; }
+      if (online.enabled) leaveOnlineRoom();
+      showScreen('home');
+    });
     document.getElementById('verdictLeaveBtn')?.addEventListener('click', confirmLeaveGame);
     document.getElementById('trickLeaveBtn')?.addEventListener('click', confirmLeaveGame);
     document.getElementById('bidLeaveBtn')?.addEventListener('click', confirmLeaveGame);
@@ -7210,12 +7223,18 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       if (window.__r88PrefillRoom) { inp.value = window.__r88PrefillRoom; window.__r88PrefillRoom = ''; }
       const nameInp = ov.querySelector('#joinPopupName');
       const homeNameInp = document.getElementById('playerNameInput');
-      if (nameInp && homeNameInp) { const cur = (homeNameInp.value || '').trim(); nameInp.value = (cur === 'Player 1') ? '' : cur; }
+      let savedName = '';
+      try { savedName = (localStorage.getItem('r88_player_name') || '').trim(); } catch (e) {}
+      const needName = !savedName;
+      if (nameInp) {
+        if (needName) { nameInp.value = ''; }
+        else { nameInp.style.display = 'none'; const lab = nameInp.previousElementSibling; if (lab) lab.style.display = 'none'; }
+      }
       const doJoin = () => {
         const code = (inp.value || '').replace(/\D/g, '');
         const nm = nameInp ? nameInp.value.trim() : '';
-        if (nameInp && !nm) { setJoinPopupStatus('Please type your name.', true); try { nameInp.focus(); } catch (e) {} return; }
-        if (nm && homeNameInp) { homeNameInp.value = nm; homeNameInp.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (nameInp && needName && !nm) { setJoinPopupStatus('Please type your name.', true); try { nameInp.focus(); } catch (e) {} return; }
+        if (needName && nm && homeNameInp) { homeNameInp.value = nm; homeNameInp.dispatchEvent(new Event('input', { bubbles: true })); }
         if (code.length !== 6) { setJoinPopupStatus('Please enter the 6-digit room code.', true); return; }
         go.disabled = true; go.textContent = 'Joining…';
         setJoinPopupStatus('Connecting…', false);
@@ -7232,7 +7251,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         if (online.enabled && !online.isHost && !online.synced) teardownOnlineSession(0);
         closeJoinPopup();
       });
-      setTimeout(() => { try { (nameInp && !nameInp.value ? nameInp : inp).focus(); } catch (e) {} }, 60);
+      setTimeout(() => { try { (nameInp && needName ? nameInp : inp).focus(); } catch (e) {} }, 60);
     }
 
     // Link with a room code (…/?room=123456): open the Join box with the code already typed in
@@ -8543,7 +8562,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     var h = '';
     if (view === 'list') {
       h += '<div class="hd"><button class="bk" id="rcBack" type="button" aria-label="Back">&#8249;</button><div class="tt">FRIENDS RECORD</div></div>';
-      h += '<div class="sub">Only games with 2 or more real players count.</div>';
+      h += '<div class="sub">Every finished game (6 rounds) with 2 or more real players counts.</div>';
       if (data === null) h += '<div class="msg">Loading…</div>';
       else if (data === false) h += '<div class="msg">Could not load the record. Check your internet and open this page again.</div>';
       else {
@@ -8570,7 +8589,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
           var d = new Date(x.t || 0), ds = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
           var wi = x.mates.length ? 'with ' + x.mates.map(esc).join(', ') : 'with bots';
           var vs = x.opps.length ? ' · vs ' + x.opps.map(esc).join(', ') : '';
-          h += '<div class="gm"><span class="chip ' + (x.win ? 'W' : 'L') + '">' + (x.win ? 'W' : 'L') + '</span><div><b>' + (x.win ? 'Won' : 'Lost') + ' · penalties ' + esc(x.own) + ' vs ' + esc(x.other) + '</b><small>' + ds + ' · ' + wi + vs + '</small></div></div>';
+          h += '<div class="gm"><span class="chip ' + (x.win ? 'W' : 'L') + '">' + (x.win ? 'W' : 'L') + '</span><div><b>' + (x.win ? 'Won' : 'Lost') + ' · points ' + esc(x.own) + ' vs ' + esc(x.other) + '</b><small>' + ds + ' · ' + wi + vs + '</small></div></div>';
         });
       }
       h += '<div class="sp"></div><button class="btn" id="rcBack2" type="button">Back</button>';
@@ -8610,18 +8629,18 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
   }, 800);
 
   // ---- save a finished game (owner's phone only) ----
-  window.r88RecordGame = function () {
+  window.r88RecordGame = function (win) {
     try {
       if (window.__r88Rec || !isOwner() || window.__r88NoCount || !window.R88Db) return;
       var hum = [0, 1, 2, 3, 4, 5].filter(function (i) { return isSeatOccupiedByJoinedHuman(i); });
       if (hum.length < 2) return;
       window.__r88Rec = true;
-      var lose = state.teamPenalties[1] >= state.penaltyTarget ? 1 : 2, win = lose === 1 ? 2 : 1;
+      if (win !== 1 && win !== 2) return; var lose = win === 1 ? 2 : 1;
       var nm = function (team) { return hum.filter(function (i) { return seatsData[i].team === team; }).map(function (i) { return String(seatsData[i].name || '').trim(); }).filter(Boolean); };
-      var g = { t: Date.now(), w: nm(win), l: nm(lose), pw: Number(state.teamPenalties[win] || 0), pl: Number(state.teamPenalties[lose] || 0) };
+      var g = { t: Date.now(), w: nm(win), l: nm(lose), pw: Number(state.teamPts[win] || 0), pl: Number(state.teamPts[lose] || 0) };
       var key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       window.R88Db.put(ROOT + '/' + key, g).catch(function () { window.__r88Rec = false; });
-      try { showToast('Game saved in Friends Record', 2500); } catch (e) {}
+      try { showToast('Saved in Friends Record', 2000); } catch (e) {}
     } catch (e) {}
   };
 })();
