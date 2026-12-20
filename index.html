@@ -3,7 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="r88-build" content="dec20h" />
+  <script>
+(function () {
+  var buf = [], t0 = Date.now();
+  window.R88Log = function (tag, msg) {
+    try { var d = ((Date.now() - t0) / 1000).toFixed(1); buf.push(d + 's [' + tag + '] ' + String(msg).slice(0, 220)); if (buf.length > 500) buf.splice(0, buf.length - 500); } catch (e) {}
+  };
+  window.R88LogText = function () {
+    var h = [];
+    try {
+      h.push('Royal 88 game log · build ' + ((document.querySelector('meta[name="r88-build"]') || {}).content || '?'));
+      h.push('phone: ' + navigator.userAgent);
+      h.push('screen: ' + innerWidth + 'x' + innerHeight + ' · visible=' + document.visibilityState);
+      if (window.online) h.push('room=' + (online.roomCode || '-') + ' host=' + !!online.isHost + ' seat=' + online.mySeatIdx + ' enabled=' + !!online.enabled);
+      h.push('log opened at ' + new Date(t0).toISOString());
+    } catch (e) {}
+    return h.join('\n') + '\n\n' + buf.join('\n');
+  };
+  window.addEventListener('error', function (e) { R88Log('ERR', (e.message || '') + ' @' + (e.lineno || '')); });
+  window.addEventListener('unhandledrejection', function (e) { R88Log('REJ', (e.reason && e.reason.message) || e.reason); });
+  document.addEventListener('visibilitychange', function () { R88Log('page', 'visibility=' + document.visibilityState); });
+  window.addEventListener('online', function () { R88Log('net', 'phone online'); });
+  window.addEventListener('offline', function () { R88Log('net', 'phone OFFLINE'); });
+  // long freezes of this phone's screen thread (lag finder)
+  var last = Date.now();
+  setInterval(function () { var n = Date.now(), g = n - last; last = n; if (g > 1500 && document.visibilityState === 'visible') R88Log('lag', 'screen thread was busy for ' + g + ' ms'); }, 500);
+})();
+</script>
+<meta name="r88-build" content="dec20j" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -273,7 +300,12 @@
     .lobby-screen .team-heads .th1 { color: #3B82F6; border-bottom: 2px solid #3B82F6; }
     .lobby-screen .team-heads .th2 { color: #FB7185; border-bottom: 2px solid #FB7185; }
     .lobby-screen .seats-grid { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .lobby-screen .lobby-header { margin-bottom: 20px; }
+    .lobby-screen .lobby-header { margin-bottom: 22px; }
+    #roomCodeBadge, #roomShareBtn, #roomWaBtn { box-sizing: border-box !important; display: flex !important; align-items: center; justify-content: center; }
+    #roomCodeBadge[style*="display:none"], #roomShareBtn[style*="display:none"], #roomWaBtn[style*="display:none"] { display: none !important; }
+    #roomShareBtn { align-self: stretch; padding: 0 10px !important; font-size: 14px !important; }
+    #roomWaBtn { padding: 6px 10px !important; font-size: 12px !important; line-height: normal !important; border-radius: 10px !important; }
+    .lobby-screen .team-heads [data-team] { cursor: pointer; }
     @media (max-height: 640px) { .lobby-screen .lobby-header { margin-bottom: 10px; } .lobby-screen .seats-grid { gap: 7px; } .lobby-screen .seat-card { padding: 6px 8px !important; } #fillBotsBtn { padding: 6px; } .lobby-screen { gap: 5px; } }
     .lobby-screen .team-heads { margin-bottom: 2px !important; }
     .lobby-screen .seat-card { min-width: 0; }
@@ -1287,10 +1319,24 @@
       on(n, f) { (this._h[n] = this._h[n] || []).push(f); return this; }
       _emit(n, a) { (this._h[n] || []).slice().forEach(f => { try { f(a); } catch (e) { console.error(e); } }); }
       send(x) {
-        let str; try { str = JSON.stringify(x === undefined ? null : x); } catch (e) { return; }
         const isSync = x && x.type === 'SYNC';
+        if (isSync) {
+          // A newer table replaces an older waiting one. If the older one carried the trick log or chat
+          // (the newer one left them out as "unchanged"), keep them so the friend never misses them.
+          try {
+            const gs = x.gameState;
+            this._q.forEach(it => {
+              if (!it.sync || !it.obj || !it.obj.gameState || !gs) return;
+              if (gs.trickLogs === undefined && it.obj.gameState.trickLogs !== undefined) gs.trickLogs = it.obj.gameState.trickLogs;
+              if (gs.chat === undefined && it.obj.gameState.chat !== undefined) gs.chat = it.obj.gameState.chat;
+            });
+          } catch (e) {}
+        }
+        const isBeat = !!x && (x.type === 'PONG' || x.kind === 'PING');
+        if (isBeat) this._q = this._q.filter(it => !it.beat);       // an old waiting ping/pong is useless, keep only the newest
+        let str; try { str = JSON.stringify(x === undefined ? null : x); } catch (e) { return; }
         if (isSync) this._q = this._q.filter(it => !it.sync);      // a newer full table replaces an older waiting one
-        const item = { str, sync: isSync, t: 'd' };
+        const item = { str, sync: isSync, beat: isBeat, t: 'd', obj: isSync ? x : null };
         if (x && x.type === 'DISBANDED') this._q.unshift(item); else this._q.push(item);   // "room closed" goes first
         this._pump();
       }
@@ -1515,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 20 h</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 21 a</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -1531,7 +1577,7 @@
         </div>
       </div>
 
-      <div class="team-heads"><div class="th1">TEAM 1</div><div class="th2">TEAM 2</div></div>
+      <div class="team-heads"><div class="th1" id="teamHead1" data-team="1">TEAM 1</div><div class="th2" id="teamHead2" data-team="2">TEAM 2</div></div>
       <div class="seats-grid" id="lobbySeatsGrid"></div>
       <button type="button" id="fillBotsBtn">🤖 Switch all remaining seats to bots</button>
 
@@ -1758,6 +1804,7 @@
         <button class="btn-navy-option" id="settingsRecBtn" type="button" style="justify-content:center;border-color:rgba(244,180,41,.6);color:#F4B429;">📊 Friends Record</button>
         <button class="btn-gold-primary" id="settingsResumeBtn">Resume Game</button>
         <button class="btn-navy-option" id="settingsLeaveBtn" type="button">Leave Match (Back to Home)</button>
+        <div style="text-align:center;font-size:11.5px;color:var(--muted);padding:6px 4px 2px;line-height:1.5;">🛠 Having lag or a wrong message? &nbsp;·&nbsp; <span id="settingsLogBtn" role="button" style="text-decoration:underline;cursor:pointer;color:#F4B429;font-weight:700;">Copy game log</span></div>
       </div>
     </section>
 
@@ -1996,6 +2043,7 @@
           ...l,
           plays: l.plays.map(p => ({ ...p, card: { ...p.card } }))
         })),
+        teamNames: { ...(online.teamNames || {}) },
         teamPts: { ...state.teamPts },
         teamPenalties: { ...state.teamPenalties },
         penaltyTarget: state.penaltyTarget,
@@ -2017,10 +2065,12 @@
     }
 
     function broadcastLobbyAndStateNow() {
-      try { saveHostSnapshot(); } catch (e) {}
+      try { const _n = Date.now(); if (_n - (window.__r88SaveAt || 0) > 2500) { window.__r88SaveAt = _n; saveHostSnapshot(); } } catch (e) {}
       if (!online.enabled || !online.isHost) return;
       const activeScreen = sharedScreenName();
       const seatsSnapshot = seatsData.map(s => ({ ...s }));
+      online._seq = Math.max((online._seq || 0) + 1, Date.now());
+      const seqNow = online._seq;
 
       const connectedCount = Array.from(online.peerConns.values()).filter(e => e && e.conn && e.conn.open).length;
       setOnlineStatus(`${connectedCount} friend(s) connected`);
@@ -2031,13 +2081,19 @@
         if (!conn || !conn.open) continue;
         const pSeat = entry.seatIdx;
         try {
+          const gs = serializePublicStateForPeer(pSeat);
+          // big parts (round history, chat) are only re-sent when they changed (or every 8 s, to be safe)
+          const _now2 = Date.now();
+          const tl = JSON.stringify(gs.trickLogs), ch = JSON.stringify(gs.chat);
+          if (entry._tl === tl && _now2 - (entry._tlAt || 0) < 8000) delete gs.trickLogs; else { entry._tl = tl; entry._tlAt = _now2; }
+          if (entry._ch === ch && _now2 - (entry._chAt || 0) < 8000) delete gs.chat; else { entry._ch = ch; entry._chAt = _now2; }
           conn.send({
-            type: 'SYNC', ver: R88_PROTO,
+            type: 'SYNC', ver: R88_PROTO, seq: seqNow,
             roomCode: online.roomCode,
             yourSeatIdx: pSeat,
             screen: activeScreen,
             seatsData: seatsSnapshot,
-            gameState: serializePublicStateForPeer(pSeat)
+            gameState: gs
           });
         } catch (e) {}
       }
@@ -2079,7 +2135,7 @@
       if (msg.gameState) {
         const gs = msg.gameState;
         state.ownerSeatIdx = typeof gs.ownerSeatIdx === 'number' ? gs.ownerSeatIdx : 0;
-        online.chatLog = Array.isArray(gs.chat) ? gs.chat : [];
+        if (gs.chat !== undefined || !online.chatLog) online.chatLog = Array.isArray(gs.chat) ? gs.chat : [];
         if (!online.isHost) { online.vMuted = Array.isArray(gs.vmute) ? gs.vmute.slice(0, 6) : []; online.vIn = Array.isArray(gs.vin) ? gs.vin.slice(0, 6) : []; }
         state.dealerIdx = gs.dealerIdx;
         if (gs.notice && Number(gs.notice.seq) > Number(online._noticeSeen || 0)) {
@@ -2109,7 +2165,8 @@
         state.dealBatch = Number(gs.dealBatch || 0);
         state.leadSuit = gs.leadSuit;
         state.currentTrick = gs.currentTrick || [];
-        state.trickLogs = gs.trickLogs || [];
+        if (gs.trickLogs !== undefined || !state.trickLogs) state.trickLogs = gs.trickLogs || [];
+        if (gs.teamNames) { online.teamNames = { 1: gs.teamNames[1] || '', 2: gs.teamNames[2] || '' }; refreshTeamHeads(); }
         state.teamPts = gs.teamPts || { 1: 0, 2: 0 };
         state.teamPenalties = gs.teamPenalties || { 1: 0, 2: 0 };
         state.penaltyTarget = gs.penaltyTarget || state.penaltyTarget;
@@ -2134,6 +2191,19 @@
       }
 
       setOnlineStatus('Synced');
+      // my own tap is still on its way to the owner: an older update must not bring the card back
+      try {
+        const o = online._opt;
+        if (o && !online.isHost) {
+          const mine = (state.hands[o.sIdx] || []);
+          const stillThere = mine.findIndex(c => c && c.id === o.card.id);
+          const onTable = (state.currentTrick || []).some(pl => pl.seatIdx === o.sIdx);
+          if (Date.now() - o.t < 3000 && state.trickNum === o.trickNum && stillThere >= 0 && !onTable && !state.roundOver) {
+            mine.splice(stillThere, 1);
+            state.currentTrick = (state.currentTrick || []).concat([{ seatIdx: o.sIdx, name: seatsData[o.sIdx].name, card: o.card, trumpOpen: false, _opt: true }]);
+          } else if (Date.now() - o.t >= 3000 || onTable || state.trickNum !== o.trickNum) { online._opt = null; }
+        }
+      } catch (e) {}
       if (msg.screen) {
         // Show screen without triggering local bot timers on non-host
         const inOwnSettings = Boolean(document.getElementById('screen-settings')?.classList.contains('active'));
@@ -2153,6 +2223,7 @@
         });
         }
       }
+      try { refreshTeamHeads(); } catch (e) {}
       renderLobby();
       renderBidScreen();
       {
@@ -2200,14 +2271,18 @@
     }
 
     function sendActionToHost(actionType, payload = {}) {
+      if (!online._aidBase) online._aidBase = Math.random().toString(36).slice(2, 8);
       if (!online.enabled || online.isHost) return false;
       if (!online.hostConn || !online.hostConn.open) {
         setOnlineStatus('Reconnecting to host...');
         return false;
       }
+      online._aid = (online._aid || 0) + 1;
+      try { R88Log('act', 'send ' + actionType); } catch (e) {}
       online.hostConn.send({
         kind: 'ACTION',
         seatIdx: online.mySeatIdx,
+        aid: online._aidBase + '-' + online._aid,
         actionType,
         payload
       });
@@ -2219,6 +2294,12 @@
       const peerEntry = online.peerConns.get(conn.peer);
       const seatIdx = peerEntry ? peerEntry.seatIdx : msg.seatIdx;
       if (typeof seatIdx !== 'number') return;
+      if (msg.aid) {                         // the same tap arriving twice must count once
+        online._seenAid = online._seenAid || [];
+        if (online._seenAid.indexOf(msg.aid) >= 0) { try { R88Log('act', 'duplicate ' + msg.actionType + ' ignored'); } catch (e) {} return; }
+        online._seenAid.push(msg.aid); if (online._seenAid.length > 80) online._seenAid.shift();
+      }
+      try { R88Log('act', 'got ' + msg.actionType + ' seat ' + seatIdx); } catch (e) {}
 
       if (msg.actionType === 'ACTIVE') { releaseIdleHold(seatIdx); return; }
       if (msg.actionType === 'CHAT') { hostAddChat(seatIdx, msg.payload && msg.payload.text); return; }
@@ -2275,8 +2356,9 @@
         }
       } else if (msg.actionType === 'SELECT_TRUMP') {
         if (state.awaitingTrumpSelection && state.highestBidderIdx === seatIdx) {
-          const cIdx = Number(msg.payload?.cardIdx);
+          let cIdx = Number(msg.payload?.cardIdx);
           const hand = state.hands[seatIdx];
+          if (msg.payload && msg.payload.cardId && hand) { const k = hand.findIndex(c => c && c.id === msg.payload.cardId); if (k >= 0) cIdx = k; }
           if (hand && hand[cIdx]) {
             const chosen = hand[cIdx];
             state.trumpCard = chosen;
@@ -2296,7 +2378,8 @@
         }
       } else if (msg.actionType === 'PLAY_CARD') {
         if (!state.roundOver && !state.resolvingTrick && state.currentTurnIdx === seatIdx) {
-          const cIdx = Number(msg.payload?.cardIdx);
+          let cIdx = Number(msg.payload?.cardIdx);
+          if (msg.payload && msg.payload.cardId) { const k = (state.hands[seatIdx] || []).findIndex(c => c && c.id === msg.payload.cardId); if (k >= 0) cIdx = k; }
           playCardAtIndex(seatIdx, cIdx);
           broadcastLobbyAndState();
         }
@@ -2554,6 +2637,23 @@
       let lastBeat = Date.now();
       online.hostHb = setInterval(() => {
         if (!online.enabled || !online.isHost) return;
+        // never stay "away" while the screen is on, and never leave a bot waiting for ever
+        if (online.hostAway && document.visibilityState === 'visible') {
+          online.hostAway = false;
+          try { R88Log('away', 'owner flag cleared by watchdog'); } catch (e) {}
+          for (const e of online.peerConns.values()) { try { if (e.conn && e.conn.open) e.conn.send({ type: 'OWNER_BACK' }); } catch (x) {} }
+          try { scheduleBotIfNeeded(); } catch (e) {}
+        }
+        try {
+          const sig = [state.matchStarted, state.currentTurnIdx, (state.currentTrick || []).length, state.trickNum, state.roundOver, state.resolvingTrick, state.dealPhase, state.awaitingTrumpSelection, state.bidSequence ? state.bidSequence.length : 0].join('|');
+          if (sig !== online._wdSig) { online._wdSig = sig; online._wdAt = Date.now(); }
+          else if (state.matchStarted && !state.roundOver && !online.hostAway && document.visibilityState === 'visible' && Date.now() - online._wdAt > 9000) {
+            online._wdAt = Date.now();
+            const actor = seatsData[state.currentTurnIdx];
+            if (!state.resolvingTrick && actor && isBotControlled(state.currentTurnIdx)) { R88Log('watchdog', 'woke a bot that was waiting'); scheduleBotIfNeeded(); }
+            if (state.resolvingTrick && !state.concludeTimerId) { R88Log('watchdog', 'trick was stuck'); state.resolvingTrick = false; }
+          }
+        } catch (e) {}
         if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} }
         const now = Date.now();
         const gap = now - lastBeat; lastBeat = now;
@@ -2563,12 +2663,21 @@
         }
         if (online.waitlist && online.waitlist.length) {
           online.waitlist = online.waitlist.filter(w => {
-            if (now - (w.lastSeen || now) > 15000) { try { w.conn.close(); } catch (x) {} return false; }
+            if (now - (w.lastSeen || now) > 30000) { try { w.conn.close(); } catch (x) {} return false; }
             return true;
           });
         }
+        const _all = Array.from(online.peerConns.values());
+        const _silent = _all.filter(e => now - (e.lastSeen || now) > 30000);
+        if (_all.length >= 2 && _silent.length === _all.length) {
+          // everybody went quiet at the same moment: the problem is this phone's connection, not the friends
+          try { R88Log('away', 'all friends silent together - treated as my own connection problem'); } catch (x) {}
+          _all.forEach(e => { e.lastSeen = now; });
+          try { if (online.peer && !online.peer.destroyed) online.peer.reconnect(); } catch (x) {}
+          return;
+        }
         for (const e of Array.from(online.peerConns.values())) {
-          if (now - (e.lastSeen || now) > 15000) {      // silent for 15s => treat as gone
+          if (now - (e.lastSeen || now) > 30000) {      // silent for 30s => treat as gone
             const c = e.conn;
             try { c.close(); } catch (x) {}
             hostHandleConnClosed(c);
@@ -2599,7 +2708,37 @@
       next();
     }
 
-    const R88_PROTO = 3;   // raise this number whenever a new version cannot talk to older ones
+    // ----- team names (the owner can rename Team 1 / Team 2) -----
+    online.teamNames = { 1: '', 2: '' };
+    function tn(n) { const v = online.teamNames && online.teamNames[n]; return v ? String(v) : 'Team ' + n; }
+    window.r88TeamName = tn;
+    function refreshTeamHeads() {
+      const isH = !online.enabled || online.isHost;
+      [1, 2].forEach(n => { const el = document.getElementById('teamHead' + n); if (el) el.textContent = tn(n).toUpperCase() + (isH ? ' ✏' : ''); });
+    }
+    function askTeamName(n) {
+      const old = document.getElementById('r88TeamNameBox'); if (old) old.remove();
+      if (!online.teamNames) online.teamNames = { 1: '', 2: '' };
+      const ov = document.createElement('div'); ov.id = 'r88TeamNameBox';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,8,24,0.78);';
+      ov.innerHTML = '<div style="max-width:320px;width:100%;background:linear-gradient(180deg,#1B2559,#141C45);border:1.5px solid var(--gold);border-radius:16px;padding:18px;text-align:center;color:#E5E9FF;"><div style="font-family:Cinzel,serif;font-weight:800;font-size:18px;color:var(--gold);margin-bottom:10px;">Team ' + n + ' name</div><input id="r88TeamNameInp" maxlength="12" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;background:#0F1636;border:1.5px solid rgba(244,180,41,.5);color:#fff;font-size:16px;font-weight:800;text-align:center;margin-bottom:12px;" placeholder="Team ' + n + '"/><div style="display:flex;gap:10px;"><button type="button" id="r88TnCancel" class="btn-navy-option" style="flex:1;justify-content:center;">Cancel</button><button type="button" id="r88TnSave" class="btn-gold-primary" style="flex:1;">Save</button></div></div>';
+      document.body.appendChild(ov);
+      const inp = ov.querySelector('#r88TeamNameInp'); inp.value = (online.teamNames && online.teamNames[n]) || ''; setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
+      ov.querySelector('#r88TnCancel').onclick = () => ov.remove();
+      ov.querySelector('#r88TnSave').onclick = () => {
+        const v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 12);
+        online.teamNames[n] = v; ov.remove();
+        refreshTeamHeads(); try { updateTopScoreBars(); } catch (e) {}
+        if (online.enabled) broadcastLobbyAndState();
+      };
+    }
+    document.addEventListener('click', (ev) => {
+      const h = ev.target && ev.target.closest && ev.target.closest('.team-heads [data-team]');
+      if (!h) return;
+      if (online.enabled && !online.isHost) return;
+      askTeamName(Number(h.dataset.team));
+    });
+    const R88_PROTO = 4;   // raise this number whenever a new version cannot talk to older ones
 
     function hostCreateOnlineRoom(opts = {}) {
       online.chat = []; online.chatSeq = 0; online.chatLog = []; online.vMuted = []; online.vIn = [];
@@ -2811,6 +2950,7 @@
         const jb = document.getElementById('onlineJoinBox');
         if (jb) jb.style.display = 'none';
         stopAwayCountdown(true);
+        try { R88Log('net', 'connected to the owner'); } catch (e) {}
         closeJoinPopup();
         if (isRe) showToast('✅ Reconnected', 2000); else hideToast();
         if (guestCtl.hbTimer) clearInterval(guestCtl.hbTimer);
@@ -2819,7 +2959,7 @@
           if (!alive() || !c) return;
           if (awayCtl.timer) { if (c.open) { try { c.send({ kind: 'PING' }); } catch (e) {} } return; }   // owner already said he stepped away
           if (document.visibilityState === 'hidden') { lastHostMsg = Date.now(); return; }              // this phone was the one asleep
-          if (Date.now() - lastHostMsg > 15000) { connectionLost(); return; }
+          if (Date.now() - lastHostMsg > 30000) { try { R88Log('net', 'owner silent for 30 s'); } catch (e) {} connectionLost(); return; }
           if (c.open) { try { c.send({ kind: 'PING' }); } catch (e) {} }
         }, 3000);
       };
@@ -2872,9 +3012,25 @@
           if (data.type === 'SYNC') {
             stopAwayCountdown();
             hideWaitingOverlay();
-            if (!synced) { synced = true; onSynced(); }
-            applyIncomingSnapshot(data);
-            online.hadSync = true;
+            if (!synced) { online._lastSeq = 0; online._pendSync = null; synced = true; onSynced(); }
+            const sq = Number(data.seq || 0);
+            if (sq && online._lastSeq && sq <= online._lastSeq && online._lastSeq - sq < 60000) { try { R88Log('net', 'ignored an old update'); } catch (e) {} return; }
+            if (sq) online._lastSeq = sq;
+            const prevP = online._pendSync;
+            if (prevP && prevP.gameState && data.gameState) {
+              if (data.gameState.trickLogs === undefined && prevP.gameState.trickLogs !== undefined) data.gameState.trickLogs = prevP.gameState.trickLogs;
+              if (data.gameState.chat === undefined && prevP.gameState.chat !== undefined) data.gameState.chat = prevP.gameState.chat;
+            }
+            online._pendSync = data;
+            if (!online._syncTimer) {
+              online._syncTimer = setTimeout(() => {
+                online._syncTimer = null;
+                const d2 = online._pendSync; online._pendSync = null;
+                if (!d2 || !online.enabled) return;
+                try { applyIncomingSnapshot(d2); try { R88Log('sync', 'seq=' + d2.seq + ' screen=' + d2.screen + ' trick=' + (d2.gameState && d2.gameState.trickNum)); } catch (e) {} } catch (e) { try { R88Log('ERR', 'apply ' + e.message); } catch (x) {} }
+                online.hadSync = true;
+              }, 30);
+            }
           } else if (data.type === 'DISBANDED') {
             handleRoomDisbanded(data.message);
           } else if (data.type === 'ERROR') {
@@ -2988,17 +3144,19 @@
     }
 
     // Called when this device leaves. Owner: room is disbanded for everyone. Joinee: a bot takes the seat, they can rejoin by code.
-    function leaveOnlineRoom() {
+    function leaveOnlineRoom(keepRejoin) {
       if (!online.enabled) return;
-      try { localStorage.removeItem('r88_last_join'); } catch (e) {}
+      if (!keepRejoin) { try { localStorage.removeItem('r88_last_join'); } catch (e) {} }
       if (online.isHost) {
-        try { localStorage.removeItem('r88_host_save'); } catch (e) {}
+        if (!keepRejoin) { try { localStorage.removeItem('r88_host_save'); } catch (e) {} }
         const msg = 'The room owner has disbanded the room.';
+        if (!keepRejoin) {
         for (const entry of online.peerConns.values()) {
           try { if (entry.conn && entry.conn.open) entry.conn.send({ type: 'DISBANDED', message: msg }); } catch (e) {}
         }
         (online.waitlist || []).forEach(w => { try { if (w.conn && w.conn.open) w.conn.send({ type: 'DISBANDED', message: msg }); } catch (e) {} });
         sendRoomPacket(online.roomCode, { kind: 'LOCAL_DISBAND', message: msg });
+        }
         teardownOnlineSession(600);
       } else {
         const code = online.roomCode, seat = online.mySeatIdx;
@@ -3052,15 +3210,19 @@
       if (online.isHost) {
         const send = (m) => { for (const e of online.peerConns.values()) { try { if (e.conn && e.conn.open) e.conn.send(m); } catch (x) {} } };
         if (document.visibilityState === 'hidden') {
-          online.hostAway = true;
-          send({ type: 'OWNER_AWAY' });
+          clearTimeout(online._awayT);
+          online._awayT = setTimeout(() => {      // a short flicker (call pop-up, notification) is not "stepped away"
+            if (document.visibilityState === 'hidden' && online.enabled && online.isHost) { online.hostAway = true; try { R88Log('away', 'owner phone went to background for 5 s'); } catch (e) {} send({ type: 'OWNER_AWAY' }); }
+          }, 5000);
         } else {
+          clearTimeout(online._awayT);
+          const wasAway = online.hostAway;
           online.hostAway = false;
           const now = Date.now();
           for (const e of online.peerConns.values()) e.lastSeen = now;
           idleCtl.since = now;
           try { if (online.peer && online.peer.disconnected && !online.peer.destroyed) online.peer.reconnect(); } catch (x) {}
-          send({ type: 'OWNER_BACK' });
+          if (wasAway) send({ type: 'OWNER_BACK' });
           broadcastLobbyAndStateNow();
           scheduleBotIfNeeded();
         }
@@ -3070,7 +3232,7 @@
     // Best effort: closing the tab or app tells the others right away
     window.addEventListener('pagehide', (ev) => {
       if (ev.persisted) return;
-      if (online.enabled) { try { leaveOnlineRoom(); } catch (e) {} }
+      if (online.enabled) { try { leaveOnlineRoom(true); } catch (e) {} }
     });
 
 
@@ -3361,7 +3523,7 @@
           <div class="seat-card ${s.team === 2 ? 'team2' : ''}" style="border:2px solid ${outerBorderColor};box-shadow:0 0 10px ${outerGlow}${meRing};">
             <div class="seat-top">
               <span>Player ${s.seat} · ${joinedLabel}${isMe ? ' (You)' : ''}</span>
-              <span class="${s.team === 1 ? 'team-tag-1' : 'team-tag-2'}">Team ${s.team}</span>
+              <span class="${s.team === 1 ? 'team-tag-1' : 'team-tag-2'}">${tn(s.team)}</span>
             </div>
 
             <div style="display:flex;align-items:center;gap:4px;">
@@ -3380,24 +3542,26 @@
 
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               ${isHost ? `
-                ${(!occupiedHuman && idx !== state.ownerSeatIdx) ? `
+                ${(!occupiedHuman && idx !== state.ownerSeatIdx && lobbyMoveSourceIdx === null) ? `
                   <button class="seat-role-btn ${s.role === 'Bot' ? 'bot' : ''}" data-toggle-bot-idx="${idx}">
                     ${s.role === 'Bot' ? '🤖 Bot' : '👤 Human'}
                   </button>
                 ` : ''}
                 ${isSelectedSource ? `
-                  <button class="seat-role-btn bot" data-cancel-move="1">✕ Cancel Move</button>
+                  <button class="seat-role-btn bot" data-cancel-move="1" style="background:rgba(244,180,41,.18);border-color:#F4B429;color:#FACC4D;">✔ Moving…</button>
+                  <button class="seat-role-btn" data-cancel-move="1">Cancel</button>
                 ` : canHostTargetHere ? `
-                  <button class="seat-role-btn bot" data-move-target-idx="${idx}">
-                    ${occupiedHuman ? '⇄ Swap Here' : '↳ Move Here'}
+                  <button class="seat-role-btn bot" data-move-target-idx="${idx}" style="background:rgba(244,180,41,.18);border-color:#F4B429;color:#FACC4D;">
+                    ${occupiedHuman ? 'Swap here' : 'Move here'}
                   </button>
+                  <button class="seat-role-btn" data-cancel-move="1">Cancel</button>
                 ` : `
                   <button class="seat-role-btn" data-select-move-idx="${idx}">
                     ⇄ Move
                   </button>
                 `}
 
-                ${idx !== state.ownerSeatIdx && s.role === 'Human' && occupiedHuman ? `
+                ${idx !== state.ownerSeatIdx && s.role === 'Human' && occupiedHuman && lobbyMoveSourceIdx === null ? `
                   <button class="seat-role-btn" data-kick-idx="${idx}" style="border-color:rgba(248,113,113,0.5);color:#FCA5A5;">
                     ✕ Kick
                   </button>
@@ -3588,8 +3752,8 @@
     function updateTopScoreBars() {
       const t1Names = seatsData.filter(s => s.team === 1).map(s => s.name).join('/');
       const t2Names = seatsData.filter(s => s.team === 2).map(s => s.name).join('/');
-      const t1 = `Team 1 (${t1Names})`;
-      const t2 = `Team 2 (${t2Names})`;
+      const t1 = `${tn(1)} (${t1Names})`;
+      const t2 = `${tn(2)} (${t2Names})`;
       const bidderText = state.highestBidderIdx !== null
         ? `${seatsData[state.highestBidderIdx].name}${seatsData[state.highestBidderIdx].role === 'Bot' ? ' (Bot)' : ''}`
         : 'None';
@@ -3788,7 +3952,7 @@
           el.addEventListener('click', () => {
             const sIdx = getLocalSeatIdx();
             if (online.enabled && !online.isHost) {
-              sendActionToHost('SELECT_TRUMP', { cardIdx: Number(el.dataset.cidx) });
+              sendActionToHost('SELECT_TRUMP', { cardIdx: Number(el.dataset.cidx), cardId: (state.hands[sIdx] && state.hands[sIdx][Number(el.dataset.cidx)] || {}).id });
             } else {
               onHumanSelectTrumpForSeat(sIdx, Number(el.dataset.cidx));
             }
@@ -3804,7 +3968,7 @@
               if (typeof navigator.vibrate !== 'function') { try { window.r88Fx.haptic('cardMine'); } catch (e) {} }   // iPhone: buzz must happen right inside the tap
               if (online.enabled && !online.isHost) {
                 if (window.__r88PlayLock && window.__r88PlayLock > Date.now()) return;   // already sending
-                if (sendActionToHost('PLAY_CARD', { cardIdx: idx })) {
+                if (sendActionToHost('PLAY_CARD', { cardIdx: idx, cardId: c.id })) {
                   window.__r88PlayLock = Date.now() + 2500;
                   optimisticPlay(sIdx, c, el);
                 }
@@ -3822,6 +3986,7 @@
     function optimisticPlay(sIdx, card, el) {
       try {
         el.style.visibility = 'hidden';
+        online._opt = { card, sIdx, trickNum: state.trickNum, t: Date.now() };
         if (state.courtMode) return;
         const grid = document.getElementById('trickSixGrid');
         if (!grid) return;
@@ -4441,7 +4606,7 @@
       if (winnerSeatIdx !== null) {
         const winSeat = seatsData[winnerSeatIdx];
         const pts = state.currentTrick.reduce((sum, p) => sum + p.card.pts, 0);
-        pill.innerHTML = `🎉 Trick ${state.trickNum} Won by ${winSeat.name}!<br /><span style="font-size:10px;font-weight:700;">Team ${winSeat.team} wins +${pts} pts</span>`;
+        pill.innerHTML = `🎉 Trick ${state.trickNum} Won by ${winSeat.name}!<br /><span style="font-size:10px;font-weight:700;">${tn(winSeat.team)} wins +${pts} pts</span>`;
         prompt.textContent = 'All cards played — resolving trick...';
       } else {
         const actor = seatsData[state.currentTurnIdx];
@@ -4698,7 +4863,7 @@
             ? `YOU WIN — TEAM ${winnerTeam} VICTORY!`
             : `YOU LOSE — TEAM ${winnerTeam} WINS!`;
           banner.querySelector('.defeat-sub').textContent =
-            `Team ${eliminatedTeam} reached ${state.teamPenalties[eliminatedTeam]}/${state.penaltyTarget} penalties — Team ${eliminatedTeam} LOSES, Team ${winnerTeam} WINS the game`;
+            `${tn(eliminatedTeam)} reached ${state.teamPenalties[eliminatedTeam]}/${state.penaltyTarget} penalties — ${tn(eliminatedTeam)} LOSES, ${tn(winnerTeam)} WINS the game`;
         } else {
           banner.style.background = myTeamWonRound ? '#15803D' : '#B91C1C';
           if (state.courtMode) {
@@ -4710,7 +4875,7 @@
             banner.querySelector('.defeat-title').textContent = myTeamWonRound ? 'VICTORY' : 'LOSE';
             const bidderRoleSuffix = seatsData[bidderIdx]?.role === 'Bot' ? ' (Bot)' : '';
             banner.querySelector('.defeat-sub').textContent =
-              `${seatsData[bidderIdx]?.name || 'Player'}${bidderRoleSuffix} (Team ${bidderTeam}) bid ${state.currentBid} pts`;
+              `${seatsData[bidderIdx]?.name || 'Player'}${bidderRoleSuffix} (${tn(bidderTeam)}) bid ${state.currentBid} pts`;
           }
         }
       }
@@ -4722,25 +4887,25 @@
             penaltyBar.style.background = 'rgba(21, 128, 61, 0.32)';
             penaltyBar.style.borderColor = 'rgba(74, 222, 128, 0.4)';
             penaltyBar.style.color = '#BBF7D0';
-            penaltyBar.textContent = `Court Victory! Team ${oppTeam} receives +4 Penalty.`;
+            penaltyBar.textContent = `Court Victory! ${tn(oppTeam)} receives +4 Penalty.`;
           } else {
             penaltyBar.style.background = 'rgba(127, 29, 29, 0.45)';
             penaltyBar.style.borderColor = 'rgba(248, 113, 113, 0.35)';
             penaltyBar.style.color = '#FCA5A5';
-            penaltyBar.textContent = `Court Lose! Team ${bidderTeam} receives +8 Penalty.` + (state.roundVerdict?.reason ? ' ' + state.roundVerdict.reason : '');
+            penaltyBar.textContent = `Court Lose! ${tn(bidderTeam)} receives +8 Penalty.` + (state.roundVerdict?.reason ? ' ' + state.roundVerdict.reason : '');
           }
         } else if (wonContract) {
           penaltyBar.style.background = 'rgba(21, 128, 61, 0.32)';
           penaltyBar.style.borderColor = 'rgba(74, 222, 128, 0.4)';
           penaltyBar.style.color = '#BBF7D0';
           penaltyBar.textContent = penaltyDeltaOpp > 0
-            ? `✅ Team ${bidderTeam} fulfilled the contract! Team ${oppTeam} receives +${penaltyDeltaOpp} Penalty.`
-            : `✅ Team ${bidderTeam} fulfilled the contract! No penalty cards.`;
+            ? `✅ ${tn(bidderTeam)} fulfilled the contract! ${tn(oppTeam)} receives +${penaltyDeltaOpp} Penalty.`
+            : `✅ ${tn(bidderTeam)} fulfilled the contract! No penalty cards.`;
         } else {
           penaltyBar.style.background = 'rgba(127, 29, 29, 0.45)';
           penaltyBar.style.borderColor = 'rgba(248, 113, 113, 0.35)';
           penaltyBar.style.color = '#FCA5A5';
-          penaltyBar.textContent = `⚠️ Team ${bidderTeam} failed the contract and receives +${penaltyDeltaBidder} Penalty!`;
+          penaltyBar.textContent = `⚠️ ${tn(bidderTeam)} failed the contract and receives +${penaltyDeltaBidder} Penalty!`;
         }
       }
 
@@ -4749,8 +4914,8 @@
       const t2Outcome = state.courtMode ? (wonContract ? (bidderTeam === 2 ? 'VICTORY' : 'LOSE') : (bidderTeam === 2 ? 'LOSE' : 'VICTORY')) : `${state.teamPts[2]} pts`;
       const t1Color = state.courtMode ? (t1Outcome === 'VICTORY' ? '#4ADE80' : '#F87171') : '#4ADE80';
       const t2Color = state.courtMode ? (t2Outcome === 'VICTORY' ? '#4ADE80' : '#F87171') : '#4ADE80';
-      const t1Label = myTeam === 1 ? 'Team 1 (You)' : 'Team 1 (Opponent)';
-      const t2Label = myTeam === 2 ? 'Team 2 (You)' : 'Team 2 (Opponent)';
+      const t1Label = myTeam === 1 ? tn(1) + ' (You)' : tn(1) + ' (Opponent)';
+      const t2Label = myTeam === 2 ? tn(2) + ' (You)' : tn(2) + ' (Opponent)';
 
       if (boxes[0]) {
         boxes[0].innerHTML = `
@@ -4781,7 +4946,7 @@
                 <div class="log-trick-header">
                   <div style="display:flex;align-items:center;gap:6px;min-width:0;">
                     <span class="log-trick-badge">Trick ${entry.trickNum}</span>
-                    <span class="log-trick-winner">Won by ${entry.winnerName} (Team ${entry.winnerTeam})</span>
+                    <span class="log-trick-winner">Won by ${entry.winnerName} (${tn(entry.winnerTeam)})</span>
                   </div>
                   <span class="log-pts-pill">+${entry.pts} pts</span>
                 </div>
@@ -5021,7 +5186,7 @@
             ? `YOU WIN — TEAM ${winnerTeam} VICTORY!`
             : `YOU LOSE — TEAM ${winnerTeam} WINS!`;
           banner.querySelector('.defeat-sub').textContent =
-            `Team ${eliminatedTeam} reached ${state.teamPenalties[eliminatedTeam]}/${state.penaltyTarget} penalties — Team ${eliminatedTeam} LOSES, Team ${winnerTeam} WINS the game`;
+            `${tn(eliminatedTeam)} reached ${state.teamPenalties[eliminatedTeam]}/${state.penaltyTarget} penalties — ${tn(eliminatedTeam)} LOSES, ${tn(winnerTeam)} WINS the game`;
         } else {
           banner.style.background = myTeamWonRound ? '#15803D' : '#B91C1C';
           if (state.courtMode) {
@@ -5037,7 +5202,7 @@
               : 'LOSE';
             const bidderRoleSuffix = seatsData[bidderIdx].role === 'Bot' ? ' (Bot)' : '';
             banner.querySelector('.defeat-sub').textContent =
-              `${seatsData[bidderIdx].name}${bidderRoleSuffix} (Team ${bidderTeam}) bid ${state.currentBid} pts`;
+              `${seatsData[bidderIdx].name}${bidderRoleSuffix} (${tn(bidderTeam)}) bid ${state.currentBid} pts`;
           }
         }
       }
@@ -5049,25 +5214,25 @@
             penaltyBar.style.background = 'rgba(21, 128, 61, 0.32)';
             penaltyBar.style.borderColor = 'rgba(74, 222, 128, 0.4)';
             penaltyBar.style.color = '#BBF7D0';
-            penaltyBar.textContent = `Court Victory! Team ${oppTeam} receives +4 Penalty.`;
+            penaltyBar.textContent = `Court Victory! ${tn(oppTeam)} receives +4 Penalty.`;
           } else {
             penaltyBar.style.background = 'rgba(127, 29, 29, 0.45)';
             penaltyBar.style.borderColor = 'rgba(248, 113, 113, 0.35)';
             penaltyBar.style.color = '#FCA5A5';
-            penaltyBar.textContent = `Court Lose! Team ${bidderTeam} receives +8 Penalty.` + (state.roundVerdict?.reason ? ' ' + state.roundVerdict.reason : '');
+            penaltyBar.textContent = `Court Lose! ${tn(bidderTeam)} receives +8 Penalty.` + (state.roundVerdict?.reason ? ' ' + state.roundVerdict.reason : '');
           }
         } else if (wonContract) {
           penaltyBar.style.background = 'rgba(21, 128, 61, 0.32)';
           penaltyBar.style.borderColor = 'rgba(74, 222, 128, 0.4)';
           penaltyBar.style.color = '#BBF7D0';
           penaltyBar.textContent = penaltyDeltaOpp > 0
-            ? `✅ Team ${bidderTeam} fulfilled the contract! Team ${oppTeam} receives +${penaltyDeltaOpp} Penalty.`
-            : `✅ Team ${bidderTeam} fulfilled the contract! No penalty cards.`;
+            ? `✅ ${tn(bidderTeam)} fulfilled the contract! ${tn(oppTeam)} receives +${penaltyDeltaOpp} Penalty.`
+            : `✅ ${tn(bidderTeam)} fulfilled the contract! No penalty cards.`;
         } else {
           penaltyBar.style.background = 'rgba(127, 29, 29, 0.45)';
           penaltyBar.style.borderColor = 'rgba(248, 113, 113, 0.35)';
           penaltyBar.style.color = '#FCA5A5';
-          penaltyBar.textContent = `⚠️ Team ${bidderTeam} failed the contract and receives +${penaltyDeltaBidder} Penalty!`;
+          penaltyBar.textContent = `⚠️ ${tn(bidderTeam)} failed the contract and receives +${penaltyDeltaBidder} Penalty!`;
         }
       }
 
@@ -5106,8 +5271,8 @@
       const t2Outcome = state.courtMode ? (wonContract ? (bidderTeam === 2 ? 'VICTORY' : 'LOSE') : (bidderTeam === 2 ? 'LOSE' : 'VICTORY')) : `${state.teamPts[2]} pts`;
       const t1Color = state.courtMode ? (t1Outcome === 'VICTORY' ? '#4ADE80' : '#F87171') : '#4ADE80';
       const t2Color = state.courtMode ? (t2Outcome === 'VICTORY' ? '#4ADE80' : '#F87171') : '#4ADE80';
-      const t1Label = myTeam === 1 ? 'Team 1 (You)' : 'Team 1 (Opponent)';
-      const t2Label = myTeam === 2 ? 'Team 2 (You)' : 'Team 2 (Opponent)';
+      const t1Label = myTeam === 1 ? tn(1) + ' (You)' : tn(1) + ' (Opponent)';
+      const t2Label = myTeam === 2 ? tn(2) + ' (You)' : tn(2) + ' (Opponent)';
 
       if (boxes[0]) {
         boxes[0].innerHTML = `
@@ -5139,7 +5304,7 @@
               <div class="log-trick-header">
                 <div style="display:flex;align-items:center;gap:6px;min-width:0;">
                   <span class="log-trick-badge">Trick ${entry.trickNum}</span>
-                  <span class="log-trick-winner">Won by ${entry.winnerName} (Team ${entry.winnerTeam})</span>
+                  <span class="log-trick-winner">Won by ${entry.winnerName} (${tn(entry.winnerTeam)})</span>
                 </div>
                 <span class="log-pts-pill">+${entry.pts} pts</span>
               </div>
@@ -7394,7 +7559,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
           const row = document.createElement('div');
           row.style.cssText = `display:flex;align-items:center;justify-content:space-between;border:2px solid ${sel ? '#F4B429' : col};background:${sel ? 'rgba(244,180,41,0.12)' : 'rgba(16,23,56,0.9)'};border-radius:10px;padding:9px 12px;margin-bottom:8px;text-align:left;cursor:pointer;`;
           const tag = free.length === 1 ? 'Only free seat' : (i === suggested ? 'Suggested – balances teams' : '');
-          row.innerHTML = `<div><div style="font-weight:800;font-size:14px;">Player ${i + 1} <span style="font-weight:600;font-size:11px;color:#B6C0E3;">· Bot</span></div><div style="font-size:11.5px;color:${col};font-weight:700;">Team ${s.team}${tag ? ` · <span style="color:#F4B429">${tag}</span>` : ''}</div></div><div style="width:18px;height:18px;border-radius:50%;border:2px solid ${sel ? '#F4B429' : '#6b7699'};background:${sel ? '#F4B429' : 'transparent'}"></div>`;
+          row.innerHTML = `<div><div style="font-weight:800;font-size:14px;">Player ${i + 1} <span style="font-weight:600;font-size:11px;color:#B6C0E3;">· Bot</span></div><div style="font-size:11.5px;color:${col};font-weight:700;">${tn(s.team)}${tag ? ` · <span style="color:#F4B429">${tag}</span>` : ''}</div></div><div style="width:18px;height:18px;border-radius:50%;border:2px solid ${sel ? '#F4B429' : '#6b7699'};background:${sel ? '#F4B429' : 'transparent'}"></div>`;
           row.addEventListener('click', () => { selected = i; renderRows(); });
           list.appendChild(row);
         });
@@ -7837,7 +8002,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
 
         function tick() {
           let cur;
-          try { cur = snap(); cur.mine = myTurnNow(cur); } catch (e) { return; }
+          try { cur = snap(); cur.mine = myTurnNow(cur); window.__r88Mine = cur.mine; } catch (e) { return; }
           const p = prev;
           try {
             // cards being dealt
@@ -7883,7 +8048,10 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       (function restore() {
         const saved = readSaved();
         Object.keys(GROUPS).forEach(k => {
-          if (!saved[k]) return;
+          if (!saved[k]) {
+            if (k === 'sfx') { const mb = document.querySelector('#sfxGroup .opt-btn[data-val="muted"]'); if (mb) mb.click(); }
+            return;
+          }
           const b = document.querySelector('#' + GROUPS[k] + ' .opt-btn[data-val="' + saved[k] + '"]');
           if (b) b.click();
         });
@@ -8469,11 +8637,12 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
 
         // pop-up for the bid winner
         var need = false;
-        try { need = state.awaitingTrumpSelection && state.highestBidderIdx === me() && activeScreen() === 'screen-bid'; } catch (e) {}
+        try { need = state.awaitingTrumpSelection && state.highestBidderIdx === me() && (activeScreen() === 'screen-bid' || activeScreen() === 'screen-trick' || activeScreen() === 'screen-deal'); } catch (e) {}
         if (need && !poll._trumpShown) {
           poll._trumpShown = true;
           showPop('trump', '👑', 'You won the bid!', 'Bid ' + state.currentBid, 'Choose your trump card from your hand', 'OK, choose card');
         }
+        if (!state.awaitingTrumpSelection || poll._trumpBatch !== state.dealBatch + '|' + state.dealerIdx) { if (state.awaitingTrumpSelection) { poll._trumpBatch = state.dealBatch + '|' + state.dealerIdx; poll._trumpShown = false; } else { poll._trumpBatch = ''; } }
         if (!state.awaitingTrumpSelection) { poll._trumpShown = false; if (popKind === 'trump') trump.style.display = 'none'; }
         // pop-up: you bid first
         var firstBid = false;
@@ -8525,9 +8694,9 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       try {
         if (online.enabled) return null;
         var hs = JSON.parse(localStorage.getItem('r88_host_save') || 'null');
-        if (hs && hs.v === 1 && hs.roomCode && Date.now() - hs.savedAt < 30 * 60 * 1000) return { host: true, code: hs.roomCode, save: hs };
+        if (hs && hs.v === 1 && hs.roomCode && Date.now() - hs.savedAt < 10 * 60 * 1000) return { host: true, code: hs.roomCode, save: hs };
         var g = JSON.parse(localStorage.getItem('r88_last_join') || 'null');
-        if (g && g.code && Date.now() - g.t < 3 * 3600 * 1000) return { host: false, code: g.code };
+        if (g && g.code && Date.now() - g.t < 20 * 60 * 1000) return { host: false, code: g.code };
       } catch (e) {}
       return null;
     }
@@ -8544,6 +8713,56 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     });
     setTimeout(window.__r88Rejoin, 900);
     setInterval(window.__r88Rejoin, 5000);
+  })();
+  </script>
+  <script id="r88-extras">
+  (function () {
+    // ----- Copy game log (small link at the bottom of Settings, no extra box) -----
+    var lb = document.getElementById('settingsLogBtn');
+    function oldCopy(txt) {
+      var ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta);
+      var ok = false; try { ta.select(); ta.setSelectionRange(0, txt.length); ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove(); return ok;
+    }
+    function done(ok) { try { showToast(ok ? 'Game log copied. Paste it in the chat with Claude.' : 'Could not copy the log', 4000); } catch (e) {} }
+    if (lb) lb.addEventListener('click', function () {
+      var txt = window.R88LogText ? window.R88LogText() : 'no log';
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { done(true); }).catch(function () { done(oldCopy(txt)); });
+      else done(oldCopy(txt));
+    });
+    // ----- "Your turn" small popup over Friends Record / Settings -----
+    var bar = document.createElement('div'); bar.id = 'r88TurnBanner';
+    bar.style.cssText = 'position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:1400;display:none;width:min(260px,76vw);box-sizing:border-box;padding:16px 16px 14px;border-radius:18px;background:linear-gradient(180deg,#F8C242,#E5A217);color:#151C3F;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.25);cursor:pointer;font-family:inherit';
+    bar.innerHTML = '<div style="font-size:12px;font-weight:800;letter-spacing:.5px">🔔 IT IS YOUR TURN</div><div style="margin-top:9px;padding:9px;border-radius:12px;background:#151C3F;color:#F4B429;font-size:15px;font-weight:800">Close and play</div>';
+    document.body.appendChild(bar);
+    function myTurnNow() {
+      try {
+        if (!state.matchStarted || state.roundOver || state.resolvingTrick) return false;
+        var me = getLocalSeatIdx();
+        if (state.awaitingTrumpSelection) return state.highestBidderIdx === me;
+        return state.currentTurnIdx === me;
+      } catch (e) { return false; }
+    }
+    function overlayOpen() {
+      var rec = document.getElementById('r88RecOv');
+      var st = document.getElementById('screen-settings');
+      return !!((rec && rec.style.display === 'block') || (st && st.classList.contains('active')));
+    }
+    var was = false;
+    setInterval(function () {
+      var show = overlayOpen() && myTurnNow();
+      bar.style.display = show ? 'block' : 'none';
+      if (show && !was) { try { window.r88Fx.sound('turn_alert'); window.r88Fx.haptic('turn'); } catch (e) {} }
+      was = show;
+    }, 400);
+    bar.addEventListener('click', function () {
+      var guard = 0;
+      while (window.__r88CloseRec && window.__r88CloseRec() && guard++ < 3) {}
+      var st = document.getElementById('screen-settings');
+      if (st && st.classList.contains('active')) { var b = document.getElementById('settingsResumeBtn'); if (b) b.click(); }
+      bar.style.display = 'none';
+    });
   })();
   </script>
   <script id="r88-records">
@@ -8614,6 +8833,44 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { try { showToast('Copied. Paste it in WhatsApp.', 3000); } catch (e) {} });
     else { try { showToast('Sharing is not available here.', 3000); } catch (e) {} }
   }
+
+  function recImage(v, arr, whoKey) {
+    var W = 1080, rows = (v === 'detail') ? 0 : Math.min(arr.length, 10);
+    var H = (v === 'detail') ? 1100 : Math.max(900, 420 + rows * 96 + 200);
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1B2460'); bg.addColorStop(1, '#0B1030'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#F4B429'; g.lineWidth = 6; g.strokeRect(24, 24, W - 48, H - 48);
+    g.textAlign = 'center'; g.fillStyle = '#F4B429'; g.font = 'bold 64px Georgia, serif'; g.fillText('ROYAL 88', W / 2, 120);
+    g.fillStyle = '#C9CFEE'; g.font = '600 34px sans-serif';
+    function clip(t, n) { t = String(t); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+    if (v === 'detail') {
+      var p = arr.filter(function (x) { return x.key === whoKey; })[0]; if (!p) return null;
+      g.fillText('Friends Record', W / 2, 175);
+      g.fillStyle = '#fff'; g.font = 'bold 84px sans-serif'; g.fillText(clip(p.name, 16), W / 2, 330);
+      var bx = [['wins', p.wins, '#F4B429'], ['losses', p.games - p.wins, '#FCA5A5'], ['games', p.games, '#fff']];
+      bx.forEach(function (b, i) { var x = 240 + i * 300; g.fillStyle = b[2]; g.font = 'bold 120px sans-serif'; g.fillText(String(b[1]), x, 560); g.fillStyle = '#9FB0E8'; g.font = '600 36px sans-serif'; g.fillText(b[0], x, 615); });
+      var bp = bestPartner(p);
+      if (bp) { g.fillStyle = '#F4B429'; g.font = 'bold 44px sans-serif'; g.fillText('Best partner: ' + clip(bp.name, 16), W / 2, 780); g.fillStyle = '#C9CFEE'; g.font = '600 34px sans-serif'; g.fillText('Won ' + bp.w + ' of ' + bp.g + ' games together', W / 2, 835); }
+      g.fillStyle = '#9FB0E8'; g.font = '600 30px sans-serif';
+      g.fillText('Last 5:  ' + p.hist.slice(-5).map(function (x) { return x.win ? 'W' : 'L'; }).join('  '), W / 2, 950);
+    } else {
+      g.fillText('Friends Record', W / 2, 175);
+      g.textAlign = 'left'; g.fillStyle = '#9FB0E8'; g.font = '600 28px sans-serif';
+      g.fillText('#', 80, 260); g.fillText('Name', 160, 260); g.textAlign = 'center'; g.fillText('Wins / Games', 720, 260); g.textAlign = 'right'; g.fillText('Last 5', 1000, 260);
+      arr.slice(0, 10).forEach(function (p, i) {
+        var y = 340 + i * 96;
+        g.fillStyle = i % 2 ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.07)'; g.fillRect(60, y - 58, W - 120, 84);
+        g.textAlign = 'left'; g.fillStyle = i === 0 ? '#F4B429' : '#C9CFEE'; g.font = 'bold 40px sans-serif'; g.fillText(String(i + 1), 80, y);
+        g.fillStyle = '#fff'; g.font = 'bold 42px sans-serif'; g.fillText(clip(p.name, 13), 160, y);
+        g.textAlign = 'center'; g.fillStyle = '#F4B429'; g.font = 'bold 44px sans-serif'; g.fillText(p.wins + ' / ' + p.games, 720, y);
+        g.textAlign = 'right'; g.font = 'bold 36px sans-serif';
+        var l5 = p.hist.slice(-5), x0 = 1000;
+        for (var k = l5.length - 1; k >= 0; k--) { g.fillStyle = l5[k].win ? '#4ADE80' : '#F87171'; g.fillText(l5[k].win ? 'W' : 'L', x0, y); x0 -= 44; }
+      });
+    }
+    g.textAlign = 'center'; g.fillStyle = '#7C86B8'; g.font = '600 28px sans-serif'; g.fillText('Play like Royalty. Trump them all', W / 2, H - 60);
+    return c;
+  }
   function draw() {
     var h = '';
     if (view === 'list') {
@@ -8667,6 +8924,10 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       } else {
         t = 'Royal 88 Friends Record 🏆\n' + arr.slice(0, 10).map(function (x, i) { return (i + 1) + '. ' + x.name + ' ' + x.wins + '/' + x.games; }).join('\n') + '\n(wins / games)';
       }
+      try {
+        var cv = recImage(view, arr, who);
+        if (cv && window.__r88ShareCanvas) { window.__r88ShareCanvas(cv, t, 'royal88-friends-record.png'); return; }
+      } catch (e) {}
       shareText(t);
     };
     var rs = ov.querySelector('#rcReset');
@@ -8749,5 +9010,232 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     });
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { try { r.update(); } catch (e) {} }).catch(function () {}); });
   }</script>
+<style id="r88-dec21-css">
+/* my view: I am first, my team on the left */
+body[data-myteam="2"] .top-score-bar .team-col.left{order:3;text-align:right;padding-left:0;padding-right:4px}
+body[data-myteam="2"] .top-score-bar .team-col.right{order:1;text-align:left;padding-right:0;padding-left:4px}
+body[data-myteam="2"] .top-score-bar .bet-center-col{order:2}
+body[data-myteam="2"] .score-vs-grid>:nth-child(1){order:3}
+body[data-myteam="2"] .score-vs-grid>:nth-child(2){order:2}
+body[data-myteam="2"] .score-vs-grid>:nth-child(3){order:1}
+/* my turn */
+#r88Edge{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 0 2px rgba(244,180,41,.8),inset 0 0 26px 5px rgba(244,180,41,.34)}
+body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
+@keyframes r88pulse{0%,100%{opacity:.7}50%{opacity:1}}
+#r88NudgeBox{position:fixed;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:rgba(14,20,52,.97);border:2px solid #F4B429;border-radius:16px;box-shadow:0 0 22px 4px rgba(244,180,41,.35);color:#fff;font-family:inherit;cursor:pointer}
+#r88NudgeBox b{font-size:30px;color:#F4B429;letter-spacing:.5px}
+#r88NudgeBox span{font-size:14px;color:#C9CFEE;margin-top:6px}
+/* game over */
+#r88Go{position:fixed;inset:0;z-index:3000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;color:#fff;overflow:hidden;font-family:inherit}
+#r88Go.win{background:radial-gradient(circle at 50% 28%,#2a2f6b,#0B1030 70%)}
+#r88Go.lose{background:radial-gradient(circle at 50% 28%,#3a1420,#0B1030 70%)}
+#r88Go .ic{font-size:78px;line-height:1}
+#r88Go.win .ic{filter:drop-shadow(0 0 22px #F4B429)}
+#r88Go.lose .ic{filter:grayscale(.7)}
+#r88Go h1{font:800 32px Georgia,serif;margin:12px 0 0;letter-spacing:1px}
+#r88Go.win h1{color:#F4B429}#r88Go.lose h1{color:#F87171}
+#r88Go .sb{font-size:14px;color:#C9CFEE;margin-top:8px}
+#r88Go .bx{margin-top:18px;width:100%;max-width:310px;background:rgba(255,255,255,.06);border:1.5px solid #F4B429;border-radius:16px;padding:12px}
+#r88Go.lose .bx{border-color:#F87171}
+#r88Go .bx .a{font:700 13px sans-serif;color:#F4B429}#r88Go.lose .bx .a{color:#F87171}
+#r88Go .bx .b{font:700 16px sans-serif;margin-top:6px}
+#r88Go .bx .c{font-size:13px;color:#9AA3D0;margin-top:6px}
+#r88Go .bt{margin-top:18px;width:100%;max-width:310px;display:flex;flex-direction:column;gap:9px}
+#r88Go button{font:700 15px sans-serif;padding:13px;border-radius:13px;border:1.5px solid #3A4478;background:rgba(10,14,40,.7);color:#fff;cursor:pointer}
+#r88Go button.g{background:#F4B429;border-color:#F4B429;color:#141B3D;font-weight:800}
+#r88Go button.o{border-color:#F4B429;color:#F4B429}
+#r88Go button:disabled{opacity:.5}
+#r88Go .row2{display:flex;gap:9px}#r88Go .row2 button{flex:1}
+#r88Go .lk{background:none;border:none;color:#9AA3D0;text-decoration:underline;font-weight:600;font-size:13px;padding:6px}
+#r88Go .note{font-size:12px;color:#9AA3D0;margin-top:2px}
+#r88Go i.cf{position:absolute;top:-20px;border-radius:2px;opacity:.9;animation:r88fall linear infinite}
+@keyframes r88fall{to{transform:translateY(110vh) rotate(540deg)}}
+#r88GoPill{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:2900;display:none;background:#F4B429;color:#141B3D;font:800 13px sans-serif;padding:9px 16px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}
+
+</style>
+<script id="r88-dec21">
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function activeScreen() { var a = document.querySelector('.screen.active'); return a ? a.id.replace('screen-', '') : ''; }
+  function toast(m, ms) { try { showToast(m, ms || 2500); } catch (e) {} }
+
+  // ---------- 1. My view: I am first in the row, my team on the left ----------
+  (function () {
+    var r = '';
+    for (var me = 1; me < 6; me++) for (var j = 0; j < 6; j++) r += 'body[data-me="' + me + '"] .six-players-strip .p-slot[data-slot="' + j + '"]{order:' + ((j - me + 6) % 6) + '}\n';
+    // seat ring + tag on my own seat chip while it is my turn
+    for (var m = 0; m < 6; m++) r += 'body.r88-myturn[data-me="' + m + '"] .six-players-strip .p-slot[data-slot="' + m + '"]{box-shadow:0 0 0 2px #F4B429,0 0 14px 3px rgba(244,180,41,.6);z-index:3}\n' +
+      'body.r88-myturn[data-me="' + m + '"] .six-players-strip .p-slot[data-slot="' + m + '"]::after{content:"YOUR TURN";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#F4B429;color:#141B3D;font:800 8px sans-serif;padding:1px 5px;border-radius:7px;white-space:nowrap}\n';
+    var st = document.createElement('style'); st.textContent = r; document.head.appendChild(st);
+  })();
+  function syncView() {
+    try {
+      var me = getLocalSeatIdx(); var t = (seatsData[me] && seatsData[me].team) || 1;
+      var b = document.body; if (b.dataset.me !== String(me)) b.dataset.me = me; if (b.dataset.myteam !== String(t)) b.dataset.myteam = t;
+    } catch (e) {}
+  }
+  setInterval(syncView, 300); syncView();
+
+  // ---------- 2. Turn cues ----------
+  var edge = document.createElement('div'); edge.id = 'r88Edge'; document.body.appendChild(edge);
+  var nb = document.createElement('div'); nb.id = 'r88NudgeBox'; nb.innerHTML = '<b>👉 YOUR TURN</b><span>Everyone is waiting. Tap to close.</span>'; document.body.appendChild(nb);
+  var mineSince = 0, wasMine = false, nudged = false;
+  function fx(kind, name) { try { if (window.r88Fx) window.r88Fx[kind](name); } catch (e) {} }
+  try { if (window.r88Fx && window.r88Fx.patterns) window.r88Fx.patterns.nudge = [320, 110, 320, 110, 600]; } catch (e) {}
+  nb.addEventListener('click', function () { nb.style.display = 'none'; });
+  function placeBox() {
+    var sc = document.querySelector('.screen.active'); var ha = sc && sc.querySelector('.hand-area'); if (!ha) return false;
+    var r = ha.getBoundingClientRect(); if (r.height < 40) return false;
+    nb.style.left = r.left + 'px'; nb.style.top = (r.top - 4) + 'px'; nb.style.width = r.width + 'px'; nb.style.height = (r.height + 4) + 'px'; return true;
+  }
+  setInterval(function () {
+    var scr = activeScreen();
+    var mine = !!window.__r88Mine && (scr === 'trick' || scr === 'bid');
+    if (mine && !wasMine) { mineSince = Date.now(); nudged = false; }
+    if (!mine) { nb.style.display = 'none'; }
+    wasMine = mine;
+    document.body.classList.toggle('r88-myturn', mine);
+    if (mine && !nudged && Date.now() - mineSince > 15000) {
+      nudged = true;
+      if (placeBox()) { nb.style.display = 'flex'; fx('haptic', 'nudge'); fx('sound', 'turn_alert'); }
+    }
+  }, 250);
+
+  // ---------- 3. Rejoin: closing the app must not erase the rejoin memory ----------
+  window.addEventListener('pagehide', function (ev) {
+    if (ev.persisted) return;
+    try {
+      var g = JSON.parse(localStorage.getItem('r88_last_join') || 'null'); if (g && g.code) { g.t = Date.now(); localStorage.setItem('r88_last_join', JSON.stringify(g)); }
+      var h = JSON.parse(localStorage.getItem('r88_host_save') || 'null'); if (h && h.roomCode) { h.savedAt = Date.now(); localStorage.setItem('r88_host_save', JSON.stringify(h)); }
+    } catch (e) {}
+  });
+  setInterval(function () {   // "last connected" time keeps moving while I am in the room
+    try {
+      if (!online.enabled) return;
+      if (!online.isHost && online.synced) { var g = JSON.parse(localStorage.getItem('r88_last_join') || 'null'); if (g && g.code) { g.t = Date.now(); localStorage.setItem('r88_last_join', JSON.stringify(g)); } }
+      else if (online.isHost && state.matchStarted) saveHostSnapshot();
+    } catch (e) {}
+  }, 15000);
+
+  // ---------- 4. Share image ----------
+  window.__r88ShareCanvas = function (cv, text, fname) {
+    cv.toBlob(function (blob) {
+      if (!blob) { toast('Could not make the picture', 3000); return; }
+      var f; try { f = new File([blob], fname, { type: 'image/png' }); } catch (e) { f = null; }
+      if (f && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) {
+        navigator.share({ files: [f], text: text }).catch(function (e) { if (e && e.name !== 'AbortError') download(blob, fname); });
+      } else download(blob, fname);
+    }, 'image/png');
+  };
+  function download(blob, fname) {
+    try {
+      var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = fname; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000); toast('Picture saved. Share it from your gallery.', 3500);
+    } catch (e) { toast('Sharing is not available here.', 3000); }
+  }
+
+  // ---------- 5. Game over box ----------
+  function result() {
+    var pen = state.teamPenalties, T = state.penaltyTarget;
+    var loser = (pen[1] >= T && pen[2] >= T) ? (pen[1] >= pen[2] ? 1 : 2) : (pen[1] >= T ? 1 : 2), winner = loser === 1 ? 2 : 1;
+    var names = function (t) { return seatsData.filter(function (s) { return s.team === t; }).map(function (s) { return s.name; }); };
+    var me = getLocalSeatIdx(), myTeam = (seatsData[me] && seatsData[me].team) || 1;
+    return { winner: winner, loser: loser, win: myTeam === winner, wn: names(winner), ln: names(loser), pw: pen[winner], pl: pen[loser], T: T };
+  }
+  function isGuest() { return !!(online.enabled && !online.isHost); }
+  var go = document.createElement('div'); go.id = 'r88Go'; document.body.appendChild(go);
+  var pill = document.createElement('div'); pill.id = 'r88GoPill'; pill.textContent = '🏁 Show game over box'; document.body.appendChild(pill);
+  var goOpen = false, goHidden = false;
+  function hideGo() { go.style.display = 'none'; goOpen = false; }
+  function showGo() {
+    var r = result(), guest = isGuest(), owner = !guest, onl = !!online.enabled;
+    var conf = '';
+    if (r.win) for (var i = 0; i < 40; i++) conf += '<i class="cf" style="left:' + ((i * 37) % 100) + '%;width:' + (6 + i % 5) + 'px;height:' + (10 + i % 7) + 'px;background:' + ['#F4B429', '#FF5D8F', '#4DA3FF', '#4ADE80', '#fff'][i % 5] + ';animation-duration:' + (3 + (i % 6) * 0.7) + 's;animation-delay:-' + ((i * 0.37) % 5) + 's"></i>';
+    go.className = r.win ? 'win' : 'lose';
+    var shown = r.win ? r.wn : r.ln;
+    var btns = '';
+    btns += owner ? '<button class="g" id="goAgain">Play again</button>' : '<button class="g" id="goAgain" disabled>Play again (owner starts it)</button>';
+    if (owner && onl) btns += '<button class="o" id="goShuffle">🔀 Shuffle teams &amp; play</button>';
+    btns += '<div class="row2"><button id="goShare">📤 Share</button>' + (owner ? '<button id="goRoom">' + (onl ? 'Back to Room' : 'Home') + '</button>' : '') + '</div>';
+    btns += '<button class="lk" id="goLast">📖 See last round result</button>';
+    if (guest) btns += '<div class="note">Only the owner can start a new game or go back to the Room.</div>';
+    go.innerHTML = conf + '<div class="ic">' + (r.win ? '🏆' : '🥀') + '</div><h1>' + (r.win ? 'YOU WIN THE GAME' : 'GAME OVER') + '</h1>' +
+      '<div class="sb">' + (r.win ? 'The other team reached the penalty limit (' + r.T + ')' : 'Your team reached the penalty limit (' + r.T + ')') + '</div>' +
+      '<div class="bx"><div class="a">' + (r.win ? 'Winners' : 'Better luck next time') + '</div><div class="b">' + shown.map(esc).join(' · ') + '</div><div class="c">Final penalties ' + (r.win ? r.pw + ' – ' + r.pl : r.pl + ' – ' + r.pw) + '</div></div>' +
+      '<div class="bt">' + btns + '</div>';
+    go.style.display = 'flex'; goOpen = true; goHidden = false; pill.style.display = 'none';
+    fx('sound', r.win ? 'game_win' : 'game_lose'); fx('haptic', r.win ? 'gameWin' : 'gameLose');
+    var q = function (id, fn) { var e = $(id); if (e) e.addEventListener('click', fn); };
+    q('goAgain', playAgain); q('goShuffle', shufflePlay); q('goShare', shareResult); q('goRoom', backToRoom);
+    q('goLast', function () { hideGo(); goHidden = true; });
+  }
+  function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function startAgain() {
+    hideGo(); try { stopReadyCountdown(); } catch (e) {}
+    waitingForPlayerConfirm = false; try { humanReadySet.clear(); } catch (e) {}
+    startFullNewGame();
+    if (online.enabled && online.isHost) { try { broadcastLobbyAndState(); } catch (e) {} }
+  }
+  function playAgain() { if (isGuest()) return; startAgain(); }
+  function shufflePlay() {
+    if (isGuest() || !online.enabled) return;
+    try {
+      seatsData.forEach(function (s) { s.away = false; s.idle = false; });
+      for (var i = 5; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); if (j !== i) moveSeatInLobby(i, j); }
+      toast('Teams shuffled', 3000);
+    } catch (e) {}
+    startAgain();
+  }
+  function backToRoom() {
+    if (isGuest()) return;
+    hideGo(); try { stopReadyCountdown(); } catch (e) {}
+    waitingForPlayerConfirm = false; try { humanReadySet.clear(); } catch (e) {}
+    gameOverState = false; window.__r88Rec = false;
+    state.teamPenalties = { 1: 0, 2: 0 }; state.teamPts = { 1: 0, 2: 0 };
+    if (!online.enabled) { try { clearTimers(); } catch (e) {} showScreen('home'); return; }
+    try { clearTimers(); } catch (e) {}
+    state.matchStarted = false; state.roundOver = false; state.roundVerdict = null;
+    showScreen('lobby'); try { renderLobby(); } catch (e) {}
+    try { broadcastLobbyAndState(); } catch (e) {}
+  }
+  function shareResult() {
+    var r = result(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2a2f6b'); bg.addColorStop(1, '#0B1030'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#F4B429'; g.lineWidth = 6; g.strokeRect(24, 24, W - 48, H - 48);
+    var cols = ['#F4B429', '#FF5D8F', '#4DA3FF', '#4ADE80', '#ffffff'];
+    for (var i = 0; i < 70; i++) { g.save(); g.translate((i * 97) % W, (i * 61) % 560 + 30); g.rotate(i * 0.5); g.fillStyle = cols[i % 5]; g.globalAlpha = .85; g.fillRect(0, 0, 10 + i % 6, 18 + i % 9); g.restore(); }
+    g.textAlign = 'center'; g.fillStyle = '#F4B429'; g.font = 'bold 70px Georgia, serif'; g.fillText('ROYAL 88', W / 2, 140);
+    g.font = '260px sans-serif'; g.fillStyle = '#fff'; g.fillText('🏆', W / 2, 470);
+    g.fillStyle = '#F4B429'; g.font = 'bold 84px Georgia, serif'; g.fillText(esc2(tn(r.winner)).toUpperCase() + ' WINS', W / 2, 640);
+    g.fillStyle = '#C9CFEE'; g.font = '600 38px sans-serif'; g.fillText('The other team reached the penalty limit (' + r.T + ')', W / 2, 705);
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(120, 760, W - 240, 390); g.strokeStyle = '#F4B429'; g.lineWidth = 3; g.strokeRect(120, 760, W - 240, 390);
+    g.fillStyle = '#F4B429'; g.font = 'bold 36px sans-serif'; g.fillText('Winners', W / 2, 815);
+    g.fillStyle = '#fff'; g.font = 'bold 56px sans-serif';
+    r.wn.forEach(function (n, k) { g.fillText(String(n).slice(0, 16), W / 2, 890 + k * 62); });
+    g.fillStyle = '#9AA3D0'; g.font = '600 34px sans-serif'; g.fillText('Final penalties  ' + r.pw + ' – ' + r.pl, W / 2, 1120);
+    g.fillStyle = '#7C86B8'; g.font = '600 30px sans-serif'; g.fillText('Play like Royalty. Trump them all', W / 2, 1245);
+    g.fillText('nova-verse33.github.io/royal88', W / 2, 1290);
+    window.__r88ShareCanvas(c, 'Royal 88: ' + tn(r.winner) + ' won the game ' + r.pw + ' – ' + r.pl + ' 🏆\nhttps://nova-verse33.github.io/royal88/', 'royal88-result.png');
+  }
+  function esc2(x) { return String(x); }
+  // open the box when the review time ends / players are asked to continue
+  try {
+    var _w = enterWaitingForNextState;
+    enterWaitingForNextState = function (isGameOver) {
+      var out = _w.apply(this, arguments);
+      try { if (isGameOver && gameOverState && !goOpen && !goHidden) showGo(); } catch (e) {}
+      return out;
+    };
+  } catch (e) {}
+  setInterval(function () {
+    var on = gameOverState && activeScreen() === 'verdict';
+    if (!on) { if (goOpen) hideGo(); goHidden = false; pill.style.display = 'none'; return; }
+    pill.style.display = (!goOpen && goHidden) ? 'block' : 'none';
+  }, 400);
+  pill.addEventListener('click', function () { goHidden = false; showGo(); });
+})();
+
+</script>
 </body>
 </html>
