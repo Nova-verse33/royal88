@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 21 a</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 21 c</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -3307,7 +3307,7 @@
       }
       const currentActive = document.querySelector('.screen.active');
       // In a room: while this player is on their own Settings page, the game moves on underneath but Settings stays open.
-      const deferVisual = Boolean(online.enabled && !_forceShowScreen && currentActive && currentActive.id === 'screen-settings' && screenId !== 'settings');
+      const deferVisual = Boolean((online.enabled || screenId === 'deal' || screenId === 'bid' || screenId === 'trick' || screenId === 'verdict') && !_forceShowScreen && currentActive && currentActive.id === 'screen-settings' && screenId !== 'settings');
       if (currentActive) {
         const curName = currentActive.id.replace('screen-', '');
         if (curName !== 'settings' && curName !== screenId) {
@@ -4781,7 +4781,7 @@
           if (online.enabled && online.isHost) broadcastLobbyAndState();
           scheduleBotIfNeeded();
         }
-      }, 1700);
+      }, ((state.trickNum >= 6 || activeSeatsForTrick().every(i => state.hands[i].length === 0) || (state.courtMode && state.courtCallerIdx !== null && winPlay.seatIdx !== state.courtCallerIdx)) ? 350 : 1700));
     }
 
     let gameOverState = false; window.__r88Rec = false;
@@ -8739,6 +8739,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     function myTurnNow() {
       try {
         if (!state.matchStarted || state.roundOver || state.resolvingTrick) return false;
+        if (state.dealPhase && state.dealPhase !== 'done') return false;
         var me = getLocalSeatIdx();
         if (state.awaitingTrumpSelection) return state.highestBidderIdx === me;
         return state.currentTurnIdx === me;
@@ -8835,14 +8836,14 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
   }
 
   function recImage(v, arr, whoKey) {
-    var W = 1080, rows = (v === 'detail') ? 0 : Math.min(arr.length, 10);
-    var H = (v === 'detail') ? 1100 : Math.max(900, 420 + rows * 96 + 200);
+    var W = 1080, n = arr.length, rh = 86;
+    var H = (v === 'detail') ? 1100 : 330 + n * rh + 170;
     var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
     var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1B2460'); bg.addColorStop(1, '#0B1030'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#F4B429'; g.lineWidth = 6; g.strokeRect(24, 24, W - 48, H - 48);
     g.textAlign = 'center'; g.fillStyle = '#F4B429'; g.font = 'bold 64px Georgia, serif'; g.fillText('ROYAL 88', W / 2, 120);
     g.fillStyle = '#C9CFEE'; g.font = '600 34px sans-serif';
-    function clip(t, n) { t = String(t); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+    function clip(t, m) { t = String(t); return t.length > m ? t.slice(0, m - 1) + '…' : t; }
     if (v === 'detail') {
       var p = arr.filter(function (x) { return x.key === whoKey; })[0]; if (!p) return null;
       g.fillText('Friends Record', W / 2, 175);
@@ -8854,19 +8855,29 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       g.fillStyle = '#9FB0E8'; g.font = '600 30px sans-serif';
       g.fillText('Last 5:  ' + p.hist.slice(-5).map(function (x) { return x.win ? 'W' : 'L'; }).join('  '), W / 2, 950);
     } else {
-      g.fillText('Friends Record', W / 2, 175);
-      g.textAlign = 'left'; g.fillStyle = '#9FB0E8'; g.font = '600 28px sans-serif';
-      g.fillText('#', 80, 260); g.fillText('Name', 160, 260); g.textAlign = 'center'; g.fillText('Wins / Games', 720, 260); g.textAlign = 'right'; g.fillText('Last 5', 1000, 260);
-      arr.slice(0, 10).forEach(function (p, i) {
-        var y = 340 + i * 96;
-        g.fillStyle = i % 2 ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.07)'; g.fillRect(60, y - 58, W - 120, 84);
-        g.textAlign = 'left'; g.fillStyle = i === 0 ? '#F4B429' : '#C9CFEE'; g.font = 'bold 40px sans-serif'; g.fillText(String(i + 1), 80, y);
-        g.fillStyle = '#fff'; g.font = 'bold 42px sans-serif'; g.fillText(clip(p.name, 13), 160, y);
-        g.textAlign = 'center'; g.fillStyle = '#F4B429'; g.font = 'bold 44px sans-serif'; g.fillText(p.wins + ' / ' + p.games, 720, y);
-        g.textAlign = 'right'; g.font = 'bold 36px sans-serif';
-        var l5 = p.hist.slice(-5), x0 = 1000;
-        for (var k = l5.length - 1; k >= 0; k--) { g.fillStyle = l5[k].win ? '#4ADE80' : '#F87171'; g.fillText(l5[k].win ? 'W' : 'L', x0, y); x0 -= 44; }
+      g.fillText('Friends Record  ·  ' + n + (n === 1 ? ' player' : ' players'), W / 2, 175);
+      var cols = { rk: 84, nm: 140, w: 430, l: 515, gm: 625, pc: 745, l5: 1010 }, hy = 265;
+      g.fillStyle = '#9FB0E8'; g.font = '600 26px sans-serif';
+      g.textAlign = 'left'; g.fillText('#', cols.rk, hy); g.fillText('Name', cols.nm, hy);
+      g.textAlign = 'center'; g.fillText('W', cols.w, hy); g.fillText('L', cols.l, hy); g.fillText('Games', cols.gm, hy); g.fillText('Win %', cols.pc, hy);
+      g.textAlign = 'right'; g.fillText('Last 5', cols.l5, hy);
+      arr.forEach(function (p, i) {
+        var y = 345 + i * rh;
+        g.fillStyle = i % 2 ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.07)'; g.fillRect(56, y - 56, W - 112, rh - 6);
+        g.textAlign = 'left'; g.fillStyle = i === 0 ? '#F4B429' : '#C9CFEE'; g.font = 'bold 36px sans-serif'; g.fillText(String(i + 1), cols.rk, y);
+        g.fillStyle = '#fff'; g.font = 'bold 38px sans-serif'; g.fillText(clip(p.name, 12), cols.nm, y);
+        g.textAlign = 'center'; g.fillStyle = '#4ADE80'; g.fillText(String(p.wins), cols.w, y);
+        g.fillStyle = '#F87171'; g.fillText(String(p.games - p.wins), cols.l, y);
+        g.fillStyle = '#fff'; g.fillText(String(p.games), cols.gm, y);
+        g.fillStyle = '#F4B429'; g.fillText(Math.round(p.wins * 100 / p.games) + '%', cols.pc, y);
+        g.textAlign = 'right'; g.font = 'bold 32px sans-serif';
+        var l5 = p.hist.slice(-5), x0 = cols.l5;
+        for (var k = l5.length - 1; k >= 0; k--) { g.fillStyle = l5[k].win ? '#4ADE80' : '#F87171'; g.fillText(l5[k].win ? 'W' : 'L', x0, y); x0 -= 38; }
       });
+      g.textAlign = 'center'; g.fillStyle = '#7C86B8'; g.font = '600 26px sans-serif';
+      g.fillText('W = wins, L = losses  ·  ' + new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }), W / 2, H - 100);
+      g.fillText('Play like Royalty. Trump them all', W / 2, H - 58);
+      return c;
     }
     g.textAlign = 'center'; g.fillStyle = '#7C86B8'; g.font = '600 28px sans-serif'; g.fillText('Play like Royalty. Trump them all', W / 2, H - 60);
     return c;
@@ -9019,7 +9030,7 @@ body[data-myteam="2"] .score-vs-grid>:nth-child(1){order:3}
 body[data-myteam="2"] .score-vs-grid>:nth-child(2){order:2}
 body[data-myteam="2"] .score-vs-grid>:nth-child(3){order:1}
 /* my turn */
-#r88Edge{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 0 2px rgba(244,180,41,.8),inset 0 0 26px 5px rgba(244,180,41,.34)}
+#r88Edge{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 0 3px rgba(244,180,41,.95),inset 0 0 46px 11px rgba(244,180,41,.6)}
 body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
 @keyframes r88pulse{0%,100%{opacity:.7}50%{opacity:1}}
 #r88NudgeBox{position:fixed;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:rgba(14,20,52,.97);border:2px solid #F4B429;border-radius:16px;box-shadow:0 0 22px 4px rgba(244,180,41,.35);color:#fff;font-family:inherit;cursor:pointer}
@@ -9065,7 +9076,7 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
     var r = '';
     for (var me = 1; me < 6; me++) for (var j = 0; j < 6; j++) r += 'body[data-me="' + me + '"] .six-players-strip .p-slot[data-slot="' + j + '"]{order:' + ((j - me + 6) % 6) + '}\n';
     // seat ring + tag on my own seat chip while it is my turn
-    for (var m = 0; m < 6; m++) r += 'body.r88-myturn[data-me="' + m + '"] .six-players-strip .p-slot[data-slot="' + m + '"]{box-shadow:0 0 0 2px #F4B429,0 0 14px 3px rgba(244,180,41,.6);z-index:3}\n' +
+    for (var m = 0; m < 6; m++) r += 'body.r88-myturn[data-me="' + m + '"] .six-players-strip .p-slot[data-slot="' + m + '"]{box-shadow:0 0 0 3px #F4B429,0 0 26px 7px rgba(244,180,41,.95);z-index:3}\n' +
       'body.r88-myturn[data-me="' + m + '"] .six-players-strip .p-slot[data-slot="' + m + '"]::after{content:"YOUR TURN";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#F4B429;color:#141B3D;font:800 8px sans-serif;padding:1px 5px;border-radius:7px;white-space:nowrap}\n';
     var st = document.createElement('style'); st.textContent = r; document.head.appendChild(st);
   })();
@@ -9201,21 +9212,27 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
   }
   function shareResult() {
     var r = result(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
-    var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2a2f6b'); bg.addColorStop(1, '#0B1030'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#F4B429'; g.lineWidth = 6; g.strokeRect(24, 24, W - 48, H - 48);
-    var cols = ['#F4B429', '#FF5D8F', '#4DA3FF', '#4ADE80', '#ffffff'];
-    for (var i = 0; i < 70; i++) { g.save(); g.translate((i * 97) % W, (i * 61) % 560 + 30); g.rotate(i * 0.5); g.fillStyle = cols[i % 5]; g.globalAlpha = .85; g.fillRect(0, 0, 10 + i % 6, 18 + i % 9); g.restore(); }
-    g.textAlign = 'center'; g.fillStyle = '#F4B429'; g.font = 'bold 70px Georgia, serif'; g.fillText('ROYAL 88', W / 2, 140);
-    g.font = '260px sans-serif'; g.fillStyle = '#fff'; g.fillText('🏆', W / 2, 470);
-    g.fillStyle = '#F4B429'; g.font = 'bold 84px Georgia, serif'; g.fillText(esc2(tn(r.winner)).toUpperCase() + ' WINS', W / 2, 640);
-    g.fillStyle = '#C9CFEE'; g.font = '600 38px sans-serif'; g.fillText('The other team reached the penalty limit (' + r.T + ')', W / 2, 705);
-    g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(120, 760, W - 240, 390); g.strokeStyle = '#F4B429'; g.lineWidth = 3; g.strokeRect(120, 760, W - 240, 390);
-    g.fillStyle = '#F4B429'; g.font = 'bold 36px sans-serif'; g.fillText('Winners', W / 2, 815);
-    g.fillStyle = '#fff'; g.font = 'bold 56px sans-serif';
-    r.wn.forEach(function (n, k) { g.fillText(String(n).slice(0, 16), W / 2, 890 + k * 62); });
-    g.fillStyle = '#9AA3D0'; g.font = '600 34px sans-serif'; g.fillText('Final penalties  ' + r.pw + ' – ' + r.pl, W / 2, 1120);
-    g.fillStyle = '#7C86B8'; g.font = '600 30px sans-serif'; g.fillText('Play like Royalty. Trump them all', W / 2, 1245);
-    g.fillText('nova-verse33.github.io/royal88', W / 2, 1290);
+    var winCol = r.winner === 1 ? ['#4DA3FF', '#1f3fa8'] : ['#ff4d8d', '#7a1fa2'], winTxt = r.winner === 1 ? '#7FB2FF' : '#FF7DA6', loseTxt = r.loser === 1 ? '#7FB2FF' : '#FF7DA6';
+    function fit(t, px, wt, fam, maxW) { var s = px; g.font = wt + ' ' + s + 'px ' + fam; while (g.measureText(t).width > maxW && s > 20) { s -= 2; g.font = wt + ' ' + s + 'px ' + fam; } }
+    function rays(cx, cy, n, len) { g.save(); g.translate(cx, cy); for (var i = 0; i < n; i++) { g.rotate(Math.PI * 2 / n); g.beginPath(); g.moveTo(0, 0); g.lineTo(-38, -len); g.lineTo(38, -len); g.closePath(); var k = g.createLinearGradient(0, 0, 0, -len); k.addColorStop(0, 'rgba(255,255,255,.12)'); k.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = k; g.fill(); } g.restore(); }
+    g.fillStyle = '#050816'; g.fillRect(0, 0, W, H);
+    g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, 700); g.lineTo(0, 1000); g.closePath(); g.clip();
+    var wg = g.createLinearGradient(0, 0, W, 700); wg.addColorStop(0, winCol[0]); wg.addColorStop(1, winCol[1]); g.fillStyle = wg; g.fillRect(0, 0, W, H); rays(W / 2, 420, 22, 1100);
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.font = 'bold 520px Georgia, serif'; g.textAlign = 'center'; g.fillText('WIN', W / 2, 520); g.restore();
+    g.save(); g.beginPath(); g.moveTo(0, 1000); g.lineTo(W, 700); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.clip();
+    var lg = g.createLinearGradient(0, 850, 0, H); lg.addColorStop(0, '#16306b'); lg.addColorStop(1, '#050816'); g.fillStyle = lg; g.fillRect(0, 0, W, H); g.restore();
+    var gl = g.createLinearGradient(0, 700, 0, 1000); gl.addColorStop(0, '#FFF1B8'); gl.addColorStop(.5, '#F4B429'); gl.addColorStop(1, '#B9770E');
+    g.strokeStyle = gl; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 1000); g.lineTo(W, 700); g.stroke();
+    g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '600 32px sans-serif'; g.fillText('R O Y A L   8 8   ·   F I N A L   R E S U L T', W / 2, 100);
+    g.font = '210px sans-serif'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 50; g.fillText('🏆', W / 2, 330); g.shadowBlur = 0;
+    g.fillStyle = '#fff'; fit(String(tn(r.winner)).toUpperCase(), 100, 'bold', 'Georgia, serif', 900); g.fillText(String(tn(r.winner)).toUpperCase(), W / 2, 450);
+    g.fillStyle = '#FFE08A'; g.font = 'bold 34px sans-serif'; g.fillText('CHAMPIONS', W / 2, 500);
+    var wn = r.wn.map(function (x) { return String(x).slice(0, 14); }).join('  ·  '); g.fillStyle = '#fff'; fit(wn, 52, 'bold', 'sans-serif', 940); g.fillText(wn, W / 2, 640);
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '600 30px sans-serif'; g.fillText('penalties', W / 2, 705); g.font = 'bold 120px sans-serif'; g.fillText(String(r.pw), W / 2, 815);
+    g.fillStyle = loseTxt; fit(String(tn(r.loser)).toUpperCase(), 52, 'bold', 'sans-serif', 900); g.fillText(String(tn(r.loser)).toUpperCase(), W / 2, 1010);
+    var ln = r.ln.map(function (x) { return String(x).slice(0, 14); }).join('  ·  '); g.fillStyle = '#B8C0E6'; fit(ln, 42, '600', 'sans-serif', 940); g.fillText(ln, W / 2, 1070);
+    g.fillStyle = '#F87171'; g.font = 'bold 120px sans-serif'; g.fillText(String(r.pl), W / 2, 1200); g.fillStyle = '#8591C7'; g.font = '600 30px sans-serif'; g.fillText('penalties  (limit reached)', W / 2, 1250);
+    g.fillStyle = '#6F79AA'; g.font = '600 26px sans-serif'; g.fillText('Play like Royalty. Trump them all   ·   ' + new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }), W / 2, 1310);
     window.__r88ShareCanvas(c, 'Royal 88: ' + tn(r.winner) + ' won the game ' + r.pw + ' – ' + r.pl + ' 🏆\nhttps://nova-verse33.github.io/royal88/', 'royal88-result.png');
   }
   function esc2(x) { return String(x); }
@@ -9228,12 +9245,43 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
       return out;
     };
   } catch (e) {}
+  var goShown = false;
   setInterval(function () {
     var on = gameOverState && activeScreen() === 'verdict';
+    if (!gameOverState) goShown = false;
     if (!on) { if (goOpen) hideGo(); goHidden = false; pill.style.display = 'none'; return; }
+    if (!goOpen && !goHidden && !goShown) { goShown = true; showGo(); }
     pill.style.display = (!goOpen && goHidden) ? 'block' : 'none';
-  }, 400);
+  }, 150);
   pill.addEventListener('click', function () { goHidden = false; showGo(); });
+
+  // ---------- 6. Connection dots on the player boxes (green = connected, yellow = idle, red = no signal) ----------
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.six-players-strip .p-slot .r88dot{position:absolute;left:4px;bottom:4px;width:7px;height:7px;border-radius:50%;box-shadow:0 0 4px currentColor;pointer-events:none}';
+    document.head.appendChild(st);
+    function paint() {
+      var onl = false; try { onl = !!online.enabled; } catch (e) {}
+      var me = -1; try { me = getLocalSeatIdx(); } catch (e) {}
+      document.querySelectorAll('.six-players-strip').forEach(function (strip) {
+        strip.querySelectorAll('.p-slot').forEach(function (sl) {
+          var d = sl.querySelector('.r88dot'), j = +sl.dataset.slot, s = (typeof seatsData !== 'undefined') ? seatsData[j] : null;
+          var col = null;
+          if (onl && s && s.role === 'Human' && s.joined !== false) {
+            col = '#4ADE80';
+            if (j === me) { if (navigator.onLine === false) col = '#F87171'; }
+            else if (s.away) col = '#F87171'; else if (s.idle) col = '#FACC15';
+          }
+          if (!col) { if (d) d.remove(); return; }
+          if (!d) { d = document.createElement('span'); d.className = 'r88dot'; sl.appendChild(d); }
+          if (d.style.background !== col) { d.style.background = col; d.style.color = col; }
+        });
+      });
+    }
+    var q = 0; function soon() { if (q) return; q = requestAnimationFrame(function () { q = 0; try { paint(); } catch (e) {} }); }
+    new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
+    setInterval(paint, 1000); paint();
+  })();
 })();
 
 </script>
