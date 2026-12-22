@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 21 c</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 b</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -1779,6 +1779,15 @@
           <div class="toggle-two" id="hapticsGroup">
             <button class="opt-btn active" data-val="enabled">📳 Enabled</button>
             <button class="opt-btn" data-val="disabled">📴 Disabled</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="setting-group-label">Card Size</div>
+          <div class="toggle-three" id="cardSizeGroup">
+            <button class="opt-btn" data-val="small">Small</button>
+            <button class="opt-btn active" data-val="normal">Normal</button>
+            <button class="opt-btn" data-val="big">Big</button>
           </div>
         </div>
 
@@ -2128,6 +2137,11 @@
               }
               seatsData[i].away = nowAway;
               seatsData[i].idle = Boolean(msg.seatsData[i].idle);
+              {
+                const nowWeak = Boolean(msg.seatsData[i].weak); const wasWeak = Boolean(seatsData[i].weak);
+                if (online.hadSync && nowWeak !== wasWeak && i !== getLocalSeatIdx() && !nowAway) showToast(nowWeak ? `${seatsData[i].name} lost signal — back soon…` : `${seatsData[i].name} is back.`, 3500);
+                seatsData[i].weak = nowWeak;
+              }
             }
           }
         }
@@ -2676,6 +2690,13 @@
           try { if (online.peer && !online.peer.destroyed) online.peer.reconnect(); } catch (x) {}
           return;
         }
+        try {   // weak signal (silent 10 s): everybody sees a red dot and a short message before the bot takes over at 30 s
+          const _wk = _all.filter(e => now - (e.lastSeen || now) > 10000);
+          const _allw = _all.length >= 2 && _wk.length === _all.length;
+          let _ch = false;
+          _all.forEach(e => { const s0 = seatsData[e.seatIdx]; if (!s0) return; const w0 = !_allw && !s0.away && (now - (e.lastSeen || now) > 10000); if (Boolean(s0.weak) !== w0) { s0.weak = w0; _ch = true; showToast(w0 ? `${s0.name} lost signal — back soon…` : `${s0.name} is back.`, 3500); } });
+          if (_ch) broadcastLobbyAndState();
+        } catch (x) {}
         for (const e of Array.from(online.peerConns.values())) {
           if (now - (e.lastSeen || now) > 30000) {      // silent for 30s => treat as gone
             const c = e.conn;
@@ -7437,7 +7458,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         if (!m) return;
         window.__r88PrefillRoom = m[1]; window.__r88FromLink = true;
         try { history.replaceState(null, '', location.pathname); } catch (e) {}
-        setTimeout(() => { try { openJoinPopup(); } catch (e) {} }, 900);
+        setTimeout(() => { try { openJoinPopup(); } catch (e) {} try { if ((localStorage.getItem('r88_player_name') || '').trim()) setTimeout(() => { var g = document.getElementById('joinPopupGo'); if (g && !g.disabled) g.click(); }, 700); } catch (e) {} }, 900);
       } catch (e) {}
     })();
 
@@ -8284,14 +8305,16 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     var msgsEl = box.querySelector('.cmsgs'), btn = document.getElementById('r88ChatBtn'), micBtn = document.getElementById('r88MicBtn'), badge = box.querySelector('.bd');
     var listEl = sheet.querySelector('.list'), inp = sheet.querySelector('input');
 
-    var QUICK = ['Nice play 👏', 'Oops 😅', 'Hurry up ⏰', 'Well played!', 'Good bid', '👍'];
+    var QUICK = ['Nice play 👏', 'Oops 😅', 'Hurry up ⏰', 'Well played!', 'Good bid', 'Sorry partner 🙏', 'Good luck 🍀', "It's payback time 😈"];
     var EMO = ['😱', '🤝', '🥹', '🏆', '🤣', '🔥', '🧐', '🥲', '😭'];
     var chipsEl = sheet.querySelector('.chips');
     EMO.forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.className = 'em'; b.textContent = q; b.onclick = function () { send(q); }; chipsEl.appendChild(b); });
+    var EMO_UNIT = /(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])?)*)/gu;
+    function emoCount(t) { try { t = String(t || '').trim(); if (!t || t.length > 40) return 0; var m = t.match(EMO_UNIT) || []; if (!m.length || m.length > 5) return 0; return t.replace(EMO_UNIT, '').replace(/\s+/g, '') === '' ? m.length : 0; } catch (e) { return 0; } }
     var bigEl = el('<div id="r88Big"></div>'); document.body.appendChild(bigEl);
     function bigPop(m) {
       var d = document.createElement('div'); d.className = 'e';
-      d.innerHTML = '<span>' + m.text + '</span><b style="color:' + col(m.team) + '">' + esc(m.seat === me() ? 'You' : m.name) + '</b>';
+      var _n = emoCount(m.text) || 1, _fs = _n <= 2 ? 84 : (_n === 3 ? 68 : 54); d.innerHTML = '<span style="font-size:' + _fs + 'px">' + esc(m.text) + '</span><b style="color:' + col(m.team) + '">' + esc(m.seat === me() ? 'You' : m.name) + '</b>';
       bigEl.appendChild(d); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2000);
     }
     QUICK.forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { send(q); }; chipsEl.appendChild(b); });
@@ -8616,7 +8639,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
             if (lastId < 0) { fresh = []; }
             lastId = mx;
             fresh.forEach(function (m) {
-              if (EMO.indexOf(m.text) >= 0) { bigPop(m); if (m.seat !== me()) fx('haptic', 'tap'); return; }
+              if (EMO.indexOf(m.text) >= 0 || emoCount(m.text) > 0) { bigPop(m); if (m.seat !== me()) fx('haptic', 'tap'); return; }
               shown.push({ id: m.id, seat: m.seat, name: m.name, team: m.team, text: m.text, until: Date.now() + 4000, fresh: true });
               if (m.seat !== me() && !open) { unread++; fx('haptic', 'tap'); }
             });
@@ -8821,6 +8844,16 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     arr.sort(function (a, b) { return b.wins - a.wins || (b.wins / b.games) - (a.wins / a.games) || b.games - a.games || a.name.localeCompare(b.name); });
     return arr;
   }
+  function extras(p) {
+    var out = '';
+    var b = 0, c = 0; p.hist.forEach(function (x) { if (x.win) { c++; if (c > b) b = c; } else c = 0; });
+    var now = 0; for (var i = p.hist.length - 1; i >= 0 && p.hist[i].win; i--) now++;
+    if (b >= 2) out += '<div class="best">🔥 Longest winning streak: <b>' + b + ' wins in a row</b><br><span style="color:#9FB0E8;font-size:12px">Right now: ' + now + (now === 1 ? ' win' : ' wins') + ' in a row</span></div>';
+    var R = {}; p.hist.forEach(function (x) { (x.opps || []).forEach(function (n) { var k = String(n).trim().toLowerCase(); if (!k) return; var r = R[k] || (R[k] = { name: String(n).trim(), w: 0, l: 0 }); if (x.win) r.w++; else r.l++; }); });
+    var rv = Object.keys(R).map(function (k) { return R[k]; }).filter(function (r) { return r.w + r.l >= 3; }).sort(function (a, b) { return (b.w + b.l) - (a.w + a.l); }).slice(0, 3);
+    if (rv.length) out += '<div class="best">⚔️ Rivalry (when on opposite teams)' + rv.map(function (r) { return '<div style="display:flex;justify-content:space-between;margin-top:5px"><b>' + esc(r.name) + '</b><span><b style="color:#4ADE80">' + r.w + '</b> – <b style="color:#F87171">' + r.l + '</b> ' + (r.w > r.l ? 'you lead' : (r.w < r.l ? 'they lead' : 'level')) + '</span></div>'; }).join('') + '</div>';
+    return out;
+  }
   function bestPartner(p) {
     var best = null;
     Object.keys(p.mates || {}).forEach(function (k) { var m = p.mates[k]; if (m.g < 3) return; if (!best || m.w > best.w || (m.w === best.w && m.w / m.g > best.w / best.g)) best = m; });
@@ -8910,6 +8943,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       h += '<div class="hd"><button class="bk" id="rcBack" type="button" aria-label="Back">&#8249;</button><div class="tt">' + esc(p ? p.name.toUpperCase() : '') + '</div></div>';
       if (p) {
         var bp = bestPartner(p);
+        h += extras(p);
         if (bp) h += '<div class="best">🤝 Best partner: <b>' + esc(bp.name) + '</b><br><span style="color:#9FB0E8;font-size:12px">Won ' + bp.w + ' of ' + bp.g + ' games together</span></div>';
         h += '<div class="sum"><div><b style="color:#F4B429">' + p.wins + '</b><span>wins</span></div><div><b style="color:#FCA5A5">' + (p.games - p.wins) + '</b><span>losses</span></div><div><b>' + p.games + '</b><span>games</span></div></div><div class="sub">Game history</div>';
         p.hist.slice().reverse().slice(0, 40).forEach(function (x) {
@@ -9063,6 +9097,21 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
 @keyframes r88fall{to{transform:translateY(110vh) rotate(540deg)}}
 #r88GoPill{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:2900;display:none;background:#F4B429;color:#141B3D;font:800 13px sans-serif;padding:9px 16px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}
 
+/* dec 22: Join a Room box sits near the top so the keyboard never hides Cancel */
+#joinPopupOverlay{align-items:flex-start!important;padding-top:max(30px,calc(100vh - 660px))!important;overflow-y:auto}
+#r88GoPill{padding:7px 12px;font-size:12px}
+
+/* dec 22 b: card size */
+body[data-cardsize="small"] .hand-cards-row{zoom:.82}
+body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
+/* Why box */
+#r88Why{margin:10px 0;background:#182254;border:1.5px solid #4ADE80;border-radius:14px;padding:12px 14px;color:#E5E9FF;font-size:13.5px;line-height:1.5}
+#r88Why.lost{border-color:#F87171}
+#r88Why .wt{font-weight:800;color:#4ADE80;margin-bottom:6px;font-size:14px}
+#r88Why.lost .wt{color:#FCA5A5}
+#r88Why .wl{margin:3px 0}
+#r88Why .wf{font-size:11px;color:#9FB0E8;margin-top:6px}
+
 </style>
 <script id="r88-dec21">
 (function () {
@@ -9086,7 +9135,7 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
       var b = document.body; if (b.dataset.me !== String(me)) b.dataset.me = me; if (b.dataset.myteam !== String(t)) b.dataset.myteam = t;
     } catch (e) {}
   }
-  setInterval(syncView, 300); syncView();
+  setInterval(syncView, 60); syncView();
 
   // ---------- 2. Turn cues ----------
   var edge = document.createElement('div'); edge.id = 'r88Edge'; document.body.appendChild(edge);
@@ -9098,7 +9147,10 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
   function placeBox() {
     var sc = document.querySelector('.screen.active'); var ha = sc && sc.querySelector('.hand-area'); if (!ha) return false;
     var r = ha.getBoundingClientRect(); if (r.height < 40) return false;
-    nb.style.left = r.left + 'px'; nb.style.top = (r.top - 4) + 'px'; nb.style.width = r.width + 'px'; nb.style.height = (r.height + 4) + 'px'; return true;
+    var st = sc.querySelector('.six-players-strip'); var sr = st ? st.getBoundingClientRect() : null;
+    var h = r.height + 4, top = (sr && sr.height > 10) ? sr.top - h - 8 : r.top - h - 8;   // same size as before, sitting just above the name chips (middle of the page)
+    nb.style.left = '12px'; nb.style.width = Math.max(120, (window.innerWidth || 390) - 24) + 'px';
+    nb.style.top = Math.round(Math.max(60, top)) + 'px'; nb.style.height = Math.round(h) + 'px'; return true;
   }
   setInterval(function () {
     var scr = activeScreen();
@@ -9156,7 +9208,7 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
   }
   function isGuest() { return !!(online.enabled && !online.isHost); }
   var go = document.createElement('div'); go.id = 'r88Go'; document.body.appendChild(go);
-  var pill = document.createElement('div'); pill.id = 'r88GoPill'; pill.textContent = '🏁 Show game over box'; document.body.appendChild(pill);
+  var pill = document.createElement('div'); pill.id = 'r88GoPill'; pill.textContent = '🏁 Game over box'; document.body.appendChild(pill);
   var goOpen = false, goHidden = false;
   function hideGo() { go.style.display = 'none'; goOpen = false; }
   function showGo() {
@@ -9193,8 +9245,17 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
     if (isGuest() || !online.enabled) return;
     try {
       seatsData.forEach(function (s) { s.away = false; s.idle = false; });
-      for (var i = 5; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); if (j !== i) moveSeatInLobby(i, j); }
-      toast('Teams shuffled', 3000);
+      // follow each player with a tag so we can be sure the teams really changed (not just the seat order)
+      var ids = [0, 1, 2, 3, 4, 5];
+      var key = function (a) { return [a[0], a[2], a[4]].sort().join(''); };
+      var oldA = key(ids), oldB = [ids[1], ids[3], ids[5]].sort().join('');
+      for (var tries = 0; tries < 30; tries++) {
+        for (var i = 5; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); if (j !== i) { moveSeatInLobby(i, j); var t = ids[i]; ids[i] = ids[j]; ids[j] = t; } }
+        var k = key(ids); if (k !== oldA && k !== oldB) break;   // same two teams as before = shuffle again
+      }
+      var t1 = [], t2 = [];
+      seatsData.forEach(function (s, i) { (i % 2 === 0 ? t1 : t2).push(s.name); });
+      toast('New teams. Team 1: ' + t1.join(', ') + '  |  Team 2: ' + t2.join(', '), 7000);
     } catch (e) {}
     startAgain();
   }
@@ -9251,7 +9312,13 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
     if (!gameOverState) goShown = false;
     if (!on) { if (goOpen) hideGo(); goHidden = false; pill.style.display = 'none'; return; }
     if (!goOpen && !goHidden && !goShown) { goShown = true; showGo(); }
-    pill.style.display = (!goOpen && goHidden) ? 'block' : 'none';
+    var showPill = (!goOpen && goHidden);
+    var rl = document.getElementById('reviewingStatusLabel');
+    if (showPill && rl) {   // the pill sits over "Reviewing match results", so Ready Check / Play Next stay free
+      var fr = rl.getBoundingClientRect();
+      if (fr.width > 0) { pill.style.transform = 'none'; pill.style.bottom = 'auto'; pill.style.right = 'auto'; pill.style.left = Math.round(fr.left) + 'px'; pill.style.top = Math.round(fr.top + fr.height / 2 - 14) + 'px'; rl.style.visibility = 'hidden'; }
+    } else if (rl) { rl.style.visibility = ''; }
+    pill.style.display = showPill ? 'block' : 'none';
   }, 150);
   pill.addEventListener('click', function () { goHidden = false; showGo(); });
 
@@ -9270,7 +9337,7 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
           if (onl && s && s.role === 'Human' && s.joined !== false) {
             col = '#4ADE80';
             if (j === me) { if (navigator.onLine === false) col = '#F87171'; }
-            else if (s.away) col = '#F87171'; else if (s.idle) col = '#FACC15';
+            else if (s.away || s.weak) col = '#F87171'; else if (s.idle) col = '#FACC15';
           }
           if (!col) { if (d) d.remove(); return; }
           if (!d) { d = document.createElement('span'); d.className = 'r88dot'; sl.appendChild(d); }
@@ -9282,6 +9349,89 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
     new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
     setInterval(paint, 1000); paint();
   })();
+})();
+
+</script>
+<script id="r88-dec22">
+(function () {
+  'use strict';
+  // ---------- card size (Settings: Small / Normal / Big) ----------
+  var KEY = 'r88_cardsize';
+  function applySize(v) { try { document.body.setAttribute('data-cardsize', v); } catch (e) {} }
+  function paint(v) {
+    var g = document.getElementById('cardSizeGroup'); if (!g) return;
+    g.querySelectorAll('.opt-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-val') === v); });
+  }
+  var cur = 'normal'; try { cur = localStorage.getItem(KEY) || 'normal'; } catch (e) {}
+  if (cur !== 'small' && cur !== 'big') cur = 'normal';
+  applySize(cur);
+  function wire() {
+    var g = document.getElementById('cardSizeGroup'); if (!g) return;
+    paint(cur);
+    g.querySelectorAll('.opt-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        cur = b.getAttribute('data-val'); applySize(cur); paint(cur);
+        try { localStorage.setItem(KEY, cur); } catch (e) {}
+      });
+    });
+  }
+  wire();
+
+  // ---------- "Why your team won / lost" box under the points ----------
+  function tnm(t) { try { var v = online && online.teamNames && online.teamNames[t]; return v ? String(v) : 'Team ' + t; } catch (e) { return 'Team ' + t; } }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function nm(i) { try { return esc(seatsData[i].name); } catch (e) { return 'A player'; } }
+  function suitSym(s) {
+    if (!s) return '';
+    if (String(s).length <= 2) return esc(s);
+    try { var f = SUITS.filter(function (x) { return x.name === String(s).toUpperCase(); })[0]; if (f) return f.sym; } catch (e) {}
+    return esc(s);
+  }
+  function build() {
+    var v = state.roundVerdict; if (!v || !state.roundOver) return null;
+    var logs = state.trickLogs || []; if (!logs.length) return null;
+    var me = getLocalSeatIdx(); var myTeam = (seatsData[me] && seatsData[me].team) || 1;
+    var rawB = state.highestBidderIdx !== null && state.highestBidderIdx !== undefined ? state.highestBidderIdx : 0;
+    var bIdx = state.courtMode && state.courtCallerIdx !== null ? state.courtCallerIdx : rawB;
+    var bTeam = seatsData[bIdx].team; var oppTeam = bTeam === 1 ? 2 : 1;
+    var winTeam = v.wonContract ? bTeam : oppTeam; var iWon = winTeam === myTeam;
+    var lines = [];
+    if (state.courtMode) {
+      lines.push('🎯 <b>' + nm(bIdx) + '</b> called Court (1 vs 3) and needed all 6 tricks.');
+      if (v.wonContract) lines.push('✋ ' + nm(bIdx) + ' won all <b>6</b> tricks and passed the suit check.');
+      else lines.push('✋ ' + esc(v.reason || (nm(bIdx) + ' did not win all 6 tricks.')));
+    } else {
+      var bid = Number(state.currentBid), got = Number((state.teamPts || {})[bTeam] || 0);
+      lines.push('🎯 <b>' + nm(bIdx) + '</b> (' + esc(tnm(bTeam)) + ') bid <b>' + bid + '</b> and the team scored <b>' + got + '</b>, so the bid was ' + (v.wonContract ? 'reached.' : 'not reached.'));
+      var mine = logs.filter(function (t) { return t.winnerTeam === myTeam; }).length;
+      var big = logs.slice().sort(function (a, b) { return (b.pts || 0) - (a.pts || 0); })[0];
+      lines.push('✋ Your team won <b>' + mine + ' of ' + logs.length + '</b> tricks. The biggest trick (<b>' + (big.pts || 0) + '</b> points) was won by <b>' + esc(big.winnerName || nm(big.winnerSeatIdx)) + '</b> on trick ' + (big.trickNum || (logs.indexOf(big) + 1)) + '.');
+      var ts = state.trumpSuit; var cuts = [];
+      if (ts) logs.forEach(function (t, i) { var w = (t.plays || []).filter(function (p) { return p.seatIdx === t.winnerSeatIdx; })[0], lead = t.plays && t.plays[0]; if (w && lead && w.card.suit === ts && lead.card.suit !== ts) cuts.push({ n: t.trickNum || (i + 1), name: t.winnerName || '' }); });
+      if (cuts.length) {
+        var who = {}; cuts.forEach(function (c) { (who[c.name] = who[c.name] || []).push(c.n); });
+        var k = Object.keys(who)[0]; var arr = who[k];
+        lines.push('⚔️ <b>' + esc(k) + '</b> cut with trump <b>' + suitSym(ts) + '</b> and won trick' + (arr.length > 1 ? 's ' + arr.join(' and ') : ' ' + arr[0]) + '.');
+      }
+    }
+    return { win: iWon, lines: lines.slice(0, 3), sig: [v.wonContract, logs.length, state.currentBid, bIdx, myTeam, state.courtMode].join('|') };
+  }
+  var lastSig = '';
+  setInterval(function () {
+    try {
+      var panel = document.getElementById('verdictTabPanel'); var old = document.getElementById('r88Why');
+      var scr = document.getElementById('screen-verdict');
+      if (!panel || !scr) return;
+      var r = null; try { r = build(); } catch (e) { r = null; }
+      if (!r) { if (old) old.remove(); lastSig = ''; return; }
+      if (old && lastSig === r.sig) return;
+      if (old) old.remove();
+      var grid = panel.querySelector('.score-vs-grid'); if (!grid) return;
+      var w = document.createElement('div'); w.id = 'r88Why'; if (!r.win) w.className = 'lost';
+      w.innerHTML = '<div class="wt">' + (r.win ? 'Why your team won' : 'Why your team lost') + '</div>' + r.lines.map(function (x) { return '<div class="wl">' + x + '</div>'; }).join('') + '<div class="wf">Worked out from the cards that were played.</div>';
+      grid.parentNode.insertBefore(w, grid.nextSibling); lastSig = r.sig;
+    } catch (e) {}
+  }, 400);
 })();
 
 </script>
