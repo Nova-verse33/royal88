@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 b</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 d</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -8305,7 +8305,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     var msgsEl = box.querySelector('.cmsgs'), btn = document.getElementById('r88ChatBtn'), micBtn = document.getElementById('r88MicBtn'), badge = box.querySelector('.bd');
     var listEl = sheet.querySelector('.list'), inp = sheet.querySelector('input');
 
-    var QUICK = ['Nice play 👏', 'Oops 😅', 'Hurry up ⏰', 'Well played!', 'Good bid', 'Sorry partner 🙏', 'Good luck 🍀', "It's payback time 😈"];
+    var QUICK = ['Oops 😅', 'Good bid', 'Nice play 👏', 'Think! 🤔', 'GG 🤝', 'Good luck 🍀', 'Well played!', "It's payback time 😈", 'Sorry partner 🙏', 'Hurry up ⏰'];
     var EMO = ['😱', '🤝', '🥹', '🏆', '🤣', '🔥', '🧐', '🥲', '😭'];
     var chipsEl = sheet.querySelector('.chips');
     EMO.forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.className = 'em'; b.textContent = q; b.onclick = function () { send(q); }; chipsEl.appendChild(b); });
@@ -9098,19 +9098,34 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
 #r88GoPill{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:2900;display:none;background:#F4B429;color:#141B3D;font:800 13px sans-serif;padding:9px 16px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}
 
 /* dec 22: Join a Room box sits near the top so the keyboard never hides Cancel */
-#joinPopupOverlay{align-items:flex-start!important;padding-top:max(30px,calc(100vh - 660px))!important;overflow-y:auto}
+#joinPopupOverlay{align-items:flex-start!important;padding-top:max(30px,calc(100vh - 620px))!important;overflow-y:auto}
 #r88GoPill{padding:7px 12px;font-size:12px}
 
 /* dec 22 b: card size */
 body[data-cardsize="small"] .hand-cards-row{zoom:.82}
 body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
-/* Why box */
-#r88Why{margin:10px 0;background:#182254;border:1.5px solid #4ADE80;border-radius:14px;padding:12px 14px;color:#E5E9FF;font-size:13.5px;line-height:1.5}
+/* Why box (one line, opens on tap) */
+#r88Why{margin:8px 0;background:#182254;border:1.5px solid #4ADE80;border-radius:12px;padding:9px 12px;color:#E5E9FF;font-size:13.5px}
 #r88Why.lost{border-color:#F87171}
-#r88Why .wt{font-weight:800;color:#4ADE80;margin-bottom:6px;font-size:14px}
-#r88Why.lost .wt{color:#FCA5A5}
+#r88Why .wh{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#4ADE80;cursor:pointer}
+#r88Why.lost .wh{color:#FCA5A5}
+#r88Why .wa{color:#9FB0E8;font-weight:600}
+#r88Why .wb{margin-top:7px;line-height:1.5}
 #r88Why .wl{margin:3px 0}
 #r88Why .wf{font-size:11px;color:#9FB0E8;margin-top:6px}
+/* New teams box */
+#r88TeamsBox{position:fixed;left:18px;right:18px;top:30%;z-index:9000;background:linear-gradient(180deg,#1B2559,#141C45);border:2px solid #F4B429;border-radius:18px;padding:16px 16px 12px;color:#E5E9FF;box-shadow:0 10px 40px rgba(0,0,0,.6);text-align:center}
+#r88TeamsBox .tt{font-size:20px;font-weight:800;color:#F4B429;font-family:Cinzel,serif;margin-bottom:10px}
+#r88TeamsBox .tm{background:rgba(96,165,250,.16);border:1.5px solid #60A5FA;border-radius:12px;padding:9px;margin-bottom:8px}
+#r88TeamsBox .to{background:rgba(244,114,182,.14);border:1.5px solid #F472B6;border-radius:12px;padding:9px}
+#r88TeamsBox .tl{font-size:11px;color:#9FB0E8;letter-spacing:1px}
+#r88TeamsBox .tn{font-size:17px;font-weight:800;margin-top:3px;color:#60A5FA}
+#r88TeamsBox .tn2{font-size:15px;font-weight:700;margin-top:3px;color:#F9A8D4}
+#r88TeamsBox .tc{font-size:11px;color:#9FB0E8;margin-top:10px}
+/* chat quick buttons: emoji slightly narrower so 7 fit on line 1 */
+.r88sheet .chips button:nth-child(-n+9){width:45.4px!important;min-width:0!important;padding-left:0!important;padding-right:0!important}
+/* home page: logo and cards 30% bigger (not on small phones) */
+@media (min-height:761px){.home-screen .crest-wrap{zoom:1.3;transform:translateY(-30px);margin-bottom:-30px}.home-screen .crest-wrap>div:nth-child(2){zoom:1.22}.home-screen .crest-title{zoom:1.1}.home-screen .crest-tagline{zoom:1.05}}
 
 </style>
 <script id="r88-dec21">
@@ -9253,9 +9268,9 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
         for (var i = 5; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); if (j !== i) { moveSeatInLobby(i, j); var t = ids[i]; ids[i] = ids[j]; ids[j] = t; } }
         var k = key(ids); if (k !== oldA && k !== oldB) break;   // same two teams as before = shuffle again
       }
-      var t1 = [], t2 = [];
-      seatsData.forEach(function (s, i) { (i % 2 === 0 ? t1 : t2).push(s.name); });
-      toast('New teams. Team 1: ' + t1.join(', ') + '  |  Team 2: ' + t2.join(', '), 7000);
+      var A = [], B = [];
+      seatsData.forEach(function (s, i) { (i % 2 === 0 ? A : B).push([i, s.name]); });
+      hostNotice('R88TEAMS|' + JSON.stringify({ a: A, b: B }), true);   // every phone shows "New teams" (see dec22.js)
     } catch (e) {}
     startAgain();
   }
@@ -9397,12 +9412,9 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
     var winTeam = v.wonContract ? bTeam : oppTeam; var iWon = winTeam === myTeam;
     var lines = [];
     if (state.courtMode) {
-      lines.push('🎯 <b>' + nm(bIdx) + '</b> called Court (1 vs 3) and needed all 6 tricks.');
       if (v.wonContract) lines.push('✋ ' + nm(bIdx) + ' won all <b>6</b> tricks and passed the suit check.');
       else lines.push('✋ ' + esc(v.reason || (nm(bIdx) + ' did not win all 6 tricks.')));
     } else {
-      var bid = Number(state.currentBid), got = Number((state.teamPts || {})[bTeam] || 0);
-      lines.push('🎯 <b>' + nm(bIdx) + '</b> (' + esc(tnm(bTeam)) + ') bid <b>' + bid + '</b> and the team scored <b>' + got + '</b>, so the bid was ' + (v.wonContract ? 'reached.' : 'not reached.'));
       var mine = logs.filter(function (t) { return t.winnerTeam === myTeam; }).length;
       var big = logs.slice().sort(function (a, b) { return (b.pts || 0) - (a.pts || 0); })[0];
       lines.push('✋ Your team won <b>' + mine + ' of ' + logs.length + '</b> tricks. The biggest trick (<b>' + (big.pts || 0) + '</b> points) was won by <b>' + esc(big.winnerName || nm(big.winnerSeatIdx)) + '</b> on trick ' + (big.trickNum || (logs.indexOf(big) + 1)) + '.');
@@ -9416,7 +9428,7 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
     }
     return { win: iWon, lines: lines.slice(0, 3), sig: [v.wonContract, logs.length, state.currentBid, bIdx, myTeam, state.courtMode].join('|') };
   }
-  var lastSig = '';
+  var lastSig = ''; var whyOpen = {};
   setInterval(function () {
     try {
       var panel = document.getElementById('verdictTabPanel'); var old = document.getElementById('r88Why');
@@ -9426,12 +9438,35 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
       if (!r) { if (old) old.remove(); lastSig = ''; return; }
       if (old && lastSig === r.sig) return;
       if (old) old.remove();
-      var grid = panel.querySelector('.score-vs-grid'); if (!grid) return;
+      var anchor = document.getElementById('penaltyAlertBar') || panel.querySelector('.score-vs-grid'); if (!anchor) return;
       var w = document.createElement('div'); w.id = 'r88Why'; if (!r.win) w.className = 'lost';
-      w.innerHTML = '<div class="wt">' + (r.win ? 'Why your team won' : 'Why your team lost') + '</div>' + r.lines.map(function (x) { return '<div class="wl">' + x + '</div>'; }).join('') + '<div class="wf">Worked out from the cards that were played.</div>';
-      grid.parentNode.insertBefore(w, grid.nextSibling); lastSig = r.sig;
+      var open = whyOpen[r.sig] === true;
+      w.innerHTML = '<div class="wh"><span>💡 ' + (r.win ? 'Why your team won?' : 'Why your team lost?') + '</span><span class="wa">' + (open ? '▲' : '▼ tap') + '</span></div>' +
+        (open ? '<div class="wb">' + r.lines.map(function (x) { return '<div class="wl">' + x + '</div>'; }).join('') + '<div class="wf">Worked out from the cards that were played.</div></div>' : '');
+      w.querySelector('.wh').addEventListener('click', function () { whyOpen[r.sig] = !(whyOpen[r.sig] === true); lastSig = ''; });
+      anchor.parentNode.insertBefore(w, anchor.nextSibling); lastSig = r.sig;
     } catch (e) {}
   }, 400);
+
+  // ---------- "New teams" box after Shuffle (every player sees it) ----------
+  var _toast = window.showToast;
+  function showTeams(m) {
+    try {
+      var d = JSON.parse(m.slice(9)); var me = getLocalSeatIdx();
+      var mine = d.a.some(function (x) { return x[0] === me; }) ? d.a : d.b; var other = mine === d.a ? d.b : d.a;
+      var mates = mine.filter(function (x) { return x[0] !== me; }).map(function (x) { return esc(x[1]); });
+      var opp = other.map(function (x) { return esc(x[1]); });
+      var old = document.getElementById('r88TeamsBox'); if (old) old.remove();
+      var el = document.createElement('div'); el.id = 'r88TeamsBox';
+      el.innerHTML = '<div class="tt">🔀 New teams!</div><div class="tm"><div class="tl">YOUR TEAMMATES</div><div class="tn">' + (mates.join(' &nbsp;·&nbsp; ') || '—') + '</div></div><div class="to"><div class="tl">OTHER TEAM</div><div class="tn2">' + opp.join(' · ') + '</div></div><div class="tc">Tap to close</div>';
+      var kill = function () { try { el.remove(); } catch (e) {} };
+      el.addEventListener('click', kill); document.body.appendChild(el); setTimeout(kill, 7000);
+    } catch (e) {}
+  }
+  window.showToast = function (m, ms) {
+    if (typeof m === 'string' && m.indexOf('R88TEAMS|') === 0) { showTeams(m); return; }
+    return _toast.apply(this, arguments);
+  };
 })();
 
 </script>
