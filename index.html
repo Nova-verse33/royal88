@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 d</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 f</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -8800,6 +8800,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
   '#r88RecOv .hd .bk{background:none;border:0;color:#F4B429;font-size:32px;line-height:1;padding:0 8px 0 0}' +
   '#r88RecOv .hd .tt{font-family:Cinzel,serif;font-weight:800;font-size:20px;color:#F4B429}' +
   '#r88RecOv .sub{font-size:12px;color:#9FB0E8;margin:0 0 12px 2px}' +
+  '#r88RecOv .rtabs{display:flex;gap:8px;margin:0 0 10px}#r88RecOv .rtabs button{flex:1;padding:9px;border-radius:12px;border:1px solid #8a6d2b;background:transparent;color:#cbd5ff;font-weight:700;font-size:14px}#r88RecOv .rtabs button.on{background:#F4B429;color:#111;font-weight:800}#r88RecOv .tdy{border:1px solid #8a6d2b;border-radius:14px;padding:10px 14px;margin-bottom:10px;background:rgba(244,180,41,.08);color:#e8ecff;font-size:14px;line-height:1.55}' +
   '#r88RecOv .th{display:flex;font-size:10.5px;color:#9FB0E8;padding:0 10px 4px}' +
   '#r88RecOv .row{display:flex;align-items:center;gap:8px;background:#182254;border:1px solid rgba(244,180,41,.3);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}' +
   '#r88RecOv .rk{width:20px;font-weight:800;color:#F4B429;font-size:15px}' +
@@ -8823,9 +8824,12 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function isOwner() { try { return !!(online.enabled && online.isHost); } catch (e) { return false; } }
 
-  var data = null, view = 'list', who = '';
+  var data = null, view = 'list', who = '', tab = 'today';
+  function dayStart() { var d = new Date(Date.now() - 4 * 3600 * 1000); d.setHours(0, 0, 0, 0); return d.getTime() + 4 * 3600 * 1000; }
+  function tabLabel() { if (tab !== 'today') return 'All time'; var d = new Date(Date.now() - 4 * 3600 * 1000); return 'Today · ' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }
   function stats() {
-    var games = data || [], P = {};
+    var ds0 = dayStart();
+    var games = (data || []).filter(function (g) { return tab !== 'today' || (g.t || 0) >= ds0; }), P = {};
     games.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
     function add(name, win, g, mates, opps) {
       var k = String(name).trim().toLowerCase(); if (!k) return;
@@ -8833,7 +8837,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       p.name = String(name).trim(); p.games++; if (win) p.wins++;
       p.mates = p.mates || {};
       mates.forEach(function (n) { var mk = n.trim().toLowerCase(); if (mk === k) return; var m = p.mates[mk] || (p.mates[mk] = { name: n.trim(), g: 0, w: 0 }); m.g++; if (win) m.w++; });
-      p.hist.push({ t: g.t, win: win, mates: mates.filter(function (n) { return n.trim().toLowerCase() !== k; }), opps: opps, own: win ? g.pw : g.pl, other: win ? g.pl : g.pw });
+      p.hist.push({ t: g.t, win: win, mates: mates.filter(function (n) { return n.trim().toLowerCase() !== k; }), opps: opps, own: win ? g.pw : g.pl, other: win ? g.pl : g.pw, c: g.c, cn: g.cn, cw: g.cw, cf: g.cf });
     }
     games.forEach(function (g) {
       var w = g.w || [], l = g.l || [];
@@ -8851,7 +8855,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     if (b >= 2) out += '<div class="best">🔥 Longest winning streak: <b>' + b + ' wins in a row</b><br><span style="color:#9FB0E8;font-size:12px">Right now: ' + now + (now === 1 ? ' win' : ' wins') + ' in a row</span></div>';
     var R = {}; p.hist.forEach(function (x) { (x.opps || []).forEach(function (n) { var k = String(n).trim().toLowerCase(); if (!k) return; var r = R[k] || (R[k] = { name: String(n).trim(), w: 0, l: 0 }); if (x.win) r.w++; else r.l++; }); });
     var rv = Object.keys(R).map(function (k) { return R[k]; }).filter(function (r) { return r.w + r.l >= 3; }).sort(function (a, b) { return (b.w + b.l) - (a.w + a.l); }).slice(0, 3);
-    if (rv.length) out += '<div class="best">⚔️ Rivalry (when on opposite teams)' + rv.map(function (r) { return '<div style="display:flex;justify-content:space-between;margin-top:5px"><b>' + esc(r.name) + '</b><span><b style="color:#4ADE80">' + r.w + '</b> – <b style="color:#F87171">' + r.l + '</b> ' + (r.w > r.l ? 'you lead' : (r.w < r.l ? 'they lead' : 'level')) + '</span></div>'; }).join('') + '</div>';
+    if (rv.length) out += '<div class="best">⚔️ Rivalry (games on opposite teams, wins – losses of ' + esc(p.name) + ')' + rv.map(function (r) { return '<div style="display:flex;justify-content:space-between;margin-top:5px"><b>' + esc(p.name) + ' vs ' + esc(r.name) + '</b><span><b style="color:#4ADE80">' + r.w + '</b> – <b style="color:#F87171">' + r.l + '</b> ' + (r.w > r.l ? esc(p.name) + ' leads' : (r.w < r.l ? esc(r.name) + ' leads' : 'level')) + '</span></div>'; }).join('') + '</div>';
     return out;
   }
   function bestPartner(p) {
@@ -8879,7 +8883,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     function clip(t, m) { t = String(t); return t.length > m ? t.slice(0, m - 1) + '…' : t; }
     if (v === 'detail') {
       var p = arr.filter(function (x) { return x.key === whoKey; })[0]; if (!p) return null;
-      g.fillText('Friends Record', W / 2, 175);
+      g.fillText('Friends Record  ·  ' + tabLabel(), W / 2, 175);
       g.fillStyle = '#fff'; g.font = 'bold 84px sans-serif'; g.fillText(clip(p.name, 16), W / 2, 330);
       var bx = [['wins', p.wins, '#F4B429'], ['losses', p.games - p.wins, '#FCA5A5'], ['games', p.games, '#fff']];
       bx.forEach(function (b, i) { var x = 240 + i * 300; g.fillStyle = b[2]; g.font = 'bold 120px sans-serif'; g.fillText(String(b[1]), x, 560); g.fillStyle = '#9FB0E8'; g.font = '600 36px sans-serif'; g.fillText(b[0], x, 615); });
@@ -8888,7 +8892,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       g.fillStyle = '#9FB0E8'; g.font = '600 30px sans-serif';
       g.fillText('Last 5:  ' + p.hist.slice(-5).map(function (x) { return x.win ? 'W' : 'L'; }).join('  '), W / 2, 950);
     } else {
-      g.fillText('Friends Record  ·  ' + n + (n === 1 ? ' player' : ' players'), W / 2, 175);
+      g.fillText('Friends Record  ·  ' + tabLabel() + '  ·  ' + n + (n === 1 ? ' player' : ' players'), W / 2, 175);
       var cols = { rk: 84, nm: 140, w: 430, l: 515, gm: 625, pc: 745, l5: 1010 }, hy = 265;
       g.fillStyle = '#9FB0E8'; g.font = '600 26px sans-serif';
       g.textAlign = 'left'; g.fillText('#', cols.rk, hy); g.fillText('Name', cols.nm, hy);
@@ -8920,11 +8924,17 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     if (view === 'list') {
       h += '<div class="hd"><button class="bk" id="rcBack" type="button" aria-label="Back">&#8249;</button><div class="tt">FRIENDS RECORD</div></div>';
       h += '<div class="sub">Every finished game (6 rounds) with 2 or more real players counts.</div>';
+      h += '<div class="rtabs"><button type="button" data-tab="today" class="' + (tab === 'today' ? 'on' : '') + '">Today</button><button type="button" data-tab="all" class="' + (tab === 'all' ? 'on' : '') + '">All time</button></div>';
       if (data === null) h += '<div class="msg">Loading…</div>';
       else if (data === false) h += '<div class="msg">Could not load the record. Check your internet and open this page again.</div>';
       else {
         var arr = stats();
-        if (!arr.length) h += '<div class="msg">No games yet. Play a game with 2 or more real players and it will show here.</div>';
+        if (arr.length && tab === 'today') {
+          var ng = (data || []).filter(function (g) { return (g.t || 0) >= dayStart(); }).length, mx = arr[0].wins, tops = arr.filter(function (x) { return x.wins === mx; }).map(function (x) { return esc(x.name); }).join(', ');
+          var br = null; arr.forEach(function (x) { var r = 0, b = 0; x.hist.forEach(function (y) { r = y.win ? r + 1 : 0; if (r > b) b = r; }); if (b >= 3 && (!br || b > br.n)) br = { n: b, name: x.name }; });
+          h += '<div class="tdy">🎮 <b>' + ng + (ng === 1 ? ' game' : ' games') + '</b> played today<br>🏆 Most wins today: <b style="color:#F4B429">' + tops + '</b> (' + mx + ' win' + (mx === 1 ? '' : 's') + ')' + (br ? '<br>🔥 Best run: <b>' + esc(br.name) + '</b> won ' + br.n + ' in a row' : '') + '</div>';
+        }
+        if (!arr.length) h += '<div class="msg">' + (tab === 'today' ? 'No games played today yet. Tap All time to see everything.' : 'No games yet. Play a game with 2 or more real players and it will show here.') + '</div>';
         else {
           h += '<div class="th"><div style="width:28px">#</div><div style="flex:1">Name</div><div style="width:84px;text-align:center">Wins / Games</div><div style="width:100px;text-align:right">Last 5</div></div>';
           arr.forEach(function (p, i) {
@@ -8936,7 +8946,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       }
       h += '<div class="sp"></div>';
       if (Array.isArray(data) && data.length) h += '<button class="btn gold" id="rcShare" type="button">📤 Share Friends Record</button>';
-      if (isOwner()) h += '<button class="btn red" id="rcReset" type="button">Reset all records (owner only)</button>';
+      if (isOwner() || !online.enabled) h += '<button class="btn red" id="rcReset" type="button">Reset all records</button>';
       h += '<button class="btn" id="rcBack2" type="button">Back</button>';
     } else {
       var p = stats().filter(function (x) { return x.key === who; })[0];
@@ -8950,7 +8960,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
           var d = new Date(x.t || 0), ds = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
           var wi = x.mates.length ? 'with ' + x.mates.map(esc).join(', ') : 'with bots';
           var vs = x.opps.length ? ' · vs ' + x.opps.map(esc).join(', ') : '';
-          h += '<div class="gm"><span class="chip ' + (x.win ? 'W' : 'L') + '">' + (x.win ? 'W' : 'L') + '</span><div><b>' + (x.win ? 'Won' : 'Lost') + ' · points ' + esc(x.own) + ' vs ' + esc(x.other) + '</b><small>' + ds + ' · ' + wi + vs + '</small></div></div>';
+          h += '<div class="gm"><span class="chip ' + (x.win ? 'W' : 'L') + '">' + (x.win ? 'W' : 'L') + '</span><div><b>' + (x.win ? 'Won' : 'Lost') + (x.c ? ' · Court by ' + esc(x.cn || '?') + ' — ' + (x.cw ? 'won all 6 tricks' : 'lost at trick ' + x.cf) : ' · points ' + esc(x.own) + ' vs ' + esc(x.other)) + '</b><small>' + ds + ' · ' + wi + vs + '</small></div></div>';
         });
       }
       h += '<div class="sp"></div><button class="btn gold" id="rcShare" type="button">📤 Share ' + esc(p ? p.name : '') + '\'s record</button><button class="btn" id="rcBack2" type="button">Back</button>';
@@ -8958,6 +8968,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     ov.innerHTML = '<div class="wrap">' + h + '</div>';
     var go = function () { if (view === 'detail') { view = 'list'; draw(); } else close(); };
     var b1 = ov.querySelector('#rcBack'), b2 = ov.querySelector('#rcBack2'); if (b1) b1.onclick = go; if (b2) b2.onclick = go;
+    ov.querySelectorAll('.rtabs button').forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-tab'); draw(); }; });
     ov.querySelectorAll('.row').forEach(function (r) { r.onclick = function () { who = r.getAttribute('data-k'); view = 'detail'; draw(); ov.scrollTop = 0; }; });
     var sh = ov.querySelector('#rcShare');
     if (sh) sh.onclick = function () {
@@ -8965,9 +8976,9 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       if (view === 'detail') {
         var p = arr.filter(function (x) { return x.key === who; })[0]; if (!p) return;
         var bp = bestPartner(p);
-        t = 'Royal 88 · ' + p.name + ' 🏆\n' + p.wins + ' wins, ' + (p.games - p.wins) + ((p.games - p.wins) === 1 ? ' loss, ' : ' losses, ') + p.games + ' games' + (bp ? '\nBest partner: ' + bp.name + ' (won ' + bp.w + ' of ' + bp.g + ')' : '');
+        t = 'Royal 88 · ' + p.name + ' 🏆 · ' + tabLabel() + '\n' + p.wins + ' wins, ' + (p.games - p.wins) + ((p.games - p.wins) === 1 ? ' loss, ' : ' losses, ') + p.games + ' games' + (bp ? '\nBest partner: ' + bp.name + ' (won ' + bp.w + ' of ' + bp.g + ')' : '');
       } else {
-        t = 'Royal 88 Friends Record 🏆\n' + arr.slice(0, 10).map(function (x, i) { return (i + 1) + '. ' + x.name + ' ' + x.wins + '/' + x.games; }).join('\n') + '\n(wins / games)';
+        t = 'Royal 88 Friends Record 🏆 · ' + tabLabel() + '\n' + arr.slice(0, 10).map(function (x, i) { return (i + 1) + '. ' + x.name + ' ' + x.wins + '/' + x.games; }).join('\n') + '\n(wins / games)';
       }
       try {
         var cv = recImage(view, arr, who);
@@ -8987,7 +8998,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     if (!window.R88Db) { data = false; draw(); return; }
     window.R88Db.get(ROOT).then(function (v) { data = v ? Object.keys(v).map(function (k) { return v[k]; }).filter(Boolean) : []; if (ov.style.display === 'block') draw(); }).catch(function () { data = false; if (ov.style.display === 'block') draw(); });
   }
-  function open() { view = 'list'; data = null; ov.style.display = 'block'; draw(); ov.scrollTop = 0; load(); }
+  function open() { view = 'list'; tab = 'today'; data = null; ov.style.display = 'block'; draw(); ov.scrollTop = 0; load(); }
   function close() { ov.style.display = 'none'; }
   window.__r88OpenRec = open;
   window.__r88CloseRec = function () { if (ov.style.display === 'block') { if (view === 'detail') { view = 'list'; draw(); } else close(); return true; } return false; };
@@ -9015,6 +9026,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       if (win !== 1 && win !== 2) return; var lose = win === 1 ? 2 : 1;
       var nm = function (team) { return hum.filter(function (i) { return seatsData[i].team === team; }).map(function (i) { return String(seatsData[i].name || '').trim(); }).filter(Boolean); };
       var g = { t: Date.now(), w: nm(win), l: nm(lose), pw: Number(state.teamPts[win] || 0), pl: Number(state.teamPts[lose] || 0) };
+      try { if (state.courtMode && state.courtCallerIdx !== null) { var ci = state.courtCallerIdx, n6 = 0; (state.trickLogs || []).some(function (t) { if (t.winnerSeatIdx === ci) { n6++; return false; } return true; }); g.c = 1; g.cn = String(seatsData[ci].name || '').trim(); g.cw = seatsData[ci].team === win ? 1 : 0; g.cf = g.cw ? 0 : n6 + 1; } } catch (e) {}
       var key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       window.R88Db.put(ROOT + '/' + key, g).catch(function () { window.__r88Rec = false; });
       try { showToast('Saved in Friends Record', 2000); } catch (e) {}
@@ -9124,8 +9136,6 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
 #r88TeamsBox .tc{font-size:11px;color:#9FB0E8;margin-top:10px}
 /* chat quick buttons: emoji slightly narrower so 7 fit on line 1 */
 .r88sheet .chips button:nth-child(-n+9){width:45.4px!important;min-width:0!important;padding-left:0!important;padding-right:0!important}
-/* home page: logo and cards 30% bigger (not on small phones) */
-@media (min-height:761px){.home-screen .crest-wrap{zoom:1.3;transform:translateY(-30px);margin-bottom:-30px}.home-screen .crest-wrap>div:nth-child(2){zoom:1.22}.home-screen .crest-title{zoom:1.1}.home-screen .crest-tagline{zoom:1.05}}
 
 </style>
 <script id="r88-dec21">
@@ -9467,6 +9477,41 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
     if (typeof m === 'string' && m.indexOf('R88TEAMS|') === 0) { showTeams(m); return; }
     return _toast.apply(this, arguments);
   };
+})();
+
+/* ===== dec 22 e: fit to screen (home page biggest size that does not scroll; game pages shrink if too tall) ===== */
+(function () {
+  var lastH = 0, lastScr = '', lastZ = {};
+  function fitHome(scr) {
+    var cw = scr.querySelector('.crest-wrap'); if (!cw) return;
+    var inner = cw.children[1];
+    function apply(z) {
+      cw.style.zoom = z;
+      cw.style.transform = z > 1.05 ? 'translateY(-30px)' : '';
+      cw.style.marginBottom = z > 1.05 ? '-30px' : '';
+      if (inner) inner.style.zoom = 1 + (z - 1) * 0.73;
+    }
+    var z = 1.3; apply(z);
+    while (scr.scrollHeight > scr.clientHeight + 1 && z > 1.0) { z = Math.round((z - 0.02) * 100) / 100; apply(z); }
+    if (scr.scrollHeight > scr.clientHeight + 1) apply(1);
+  }
+  function fitGame(scr) {
+    var z = lastZ[scr.id] || 1;
+    if (scr.scrollHeight > scr.clientHeight + 2 && z > 0.7) {
+      z = Math.max(0.7, z * scr.clientHeight / scr.scrollHeight - 0.005); lastZ[scr.id] = z; scr.style.zoom = z;
+    }
+  }
+  function tick() {
+    try {
+      var scr = document.querySelector('.screen.active'); if (!scr) return;
+      var key = scr.id + '|' + innerHeight + '|' + innerWidth;
+      if (/home/.test(scr.className) || scr.querySelector('.crest-wrap')) { if (key !== lastScr) { lastScr = key; fitHome(scr); } return; }
+      lastScr = key;
+      if (/^screen-(deal|bid|trick)$/.test(scr.id)) { if (lastH !== innerHeight) { lastH = innerHeight; lastZ = {}; scr.style.zoom = ''; } fitGame(scr); }
+    } catch (e) {}
+  }
+  setInterval(tick, 500);
+  window.addEventListener('resize', function () { lastScr = ''; });
 })();
 
 </script>
