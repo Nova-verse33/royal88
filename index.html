@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 f</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 g</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -9487,11 +9487,11 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
     var inner = cw.children[1];
     function apply(z) {
       cw.style.zoom = z;
-      cw.style.transform = z > 1.05 ? 'translateY(-30px)' : '';
-      cw.style.marginBottom = z > 1.05 ? '-30px' : '';
-      if (inner) inner.style.zoom = 1 + (z - 1) * 0.73;
+      cw.style.transform = '';
+      cw.style.marginBottom = '';
+      if (inner) inner.style.zoom = 1;
     }
-    var z = 1.3; apply(z);
+    var z = 1.2; apply(z);
     while (scr.scrollHeight > scr.clientHeight + 1 && z > 1.0) { z = Math.round((z - 0.02) * 100) / 100; apply(z); }
     if (scr.scrollHeight > scr.clientHeight + 1) apply(1);
   }
