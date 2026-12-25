@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 h</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 i</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -8826,10 +8826,15 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
 
   var data = null, view = 'list', who = '', tab = 'today', wipeOpen = false, ttTaps = 0, ttTime = 0;
   function dayStart() { var d = new Date(Date.now() - 4 * 3600 * 1000); d.setHours(0, 0, 0, 0); return d.getTime() + 4 * 3600 * 1000; }
-  function tabLabel() { if (tab !== 'today') return 'All time'; var d = new Date(Date.now() - 4 * 3600 * 1000); return 'Today · ' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }
+  function ranges() { var r = []; try { r = JSON.parse(localStorage.getItem('r88_rec_hide') || '[]'); } catch (e) {} var old = Number(localStorage.getItem('r88_rec_since') || 0); if (old) r.push([0, old]); return r; }
+  function hidden(t) { t = t || 0; return ranges().some(function (x) { return t >= x[0] && t <= x[1]; }); }
+  function addHide(from) { var r = []; try { r = JSON.parse(localStorage.getItem('r88_rec_hide') || '[]'); } catch (e) {} r.push([from, Date.now()]); localStorage.setItem('r88_rec_hide', JSON.stringify(r)); }
+  function clearHide() { localStorage.removeItem('r88_rec_hide'); localStorage.removeItem('r88_rec_since'); }
+  function hideNote() { var r = ranges(); if (!r.length) return ''; var m = Math.max.apply(null, r.map(function (x) { return x[1]; })); return 'since ' + new Date(m).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
+  function tabLabel() { var n = hideNote(); n = n ? ' · ' + n : ''; if (tab !== 'today') return 'All time' + n; var d = new Date(Date.now() - 4 * 3600 * 1000); return 'Today · ' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + n; }
   function stats() {
     var ds0 = dayStart();
-    var since = Number(localStorage.getItem('r88_rec_since') || 0), games = (data || []).filter(function (g) { return (g.t || 0) >= since && (tab !== 'today' || (g.t || 0) >= ds0); }), P = {};
+    var games = (data || []).filter(function (g) { return !hidden(g.t) && (tab !== 'today' || (g.t || 0) >= ds0); }), P = {};
     games.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
     function add(name, win, g, mates, opps) {
       var k = String(name).trim().toLowerCase(); if (!k) return;
@@ -8930,7 +8935,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       else {
         var arr = stats();
         if (arr.length && tab === 'today') {
-          var ng = (data || []).filter(function (g) { return (g.t || 0) >= dayStart() && (g.t || 0) >= Number(localStorage.getItem('r88_rec_since') || 0); }).length, mx = arr[0].wins, tops = arr.filter(function (x) { return x.wins === mx; }).map(function (x) { return esc(x.name); }).join(', ');
+          var ng = (data || []).filter(function (g) { return (g.t || 0) >= dayStart() && !hidden(g.t); }).length, mx = arr[0].wins, tops = arr.filter(function (x) { return x.wins === mx; }).map(function (x) { return esc(x.name); }).join(', ');
           var br = null; arr.forEach(function (x) { var r = 0, b = 0; x.hist.forEach(function (y) { r = y.win ? r + 1 : 0; if (r > b) b = r; }); if (b >= 3 && (!br || b > br.n)) br = { n: b, name: x.name }; });
           h += '<div class="tdy">🎮 <b>' + ng + (ng === 1 ? ' game' : ' games') + '</b> played today<br>🏆 Most wins today: <b style="color:#F4B429">' + tops + '</b> (' + mx + ' win' + (mx === 1 ? '' : 's') + ')' + (br ? '<br>🔥 Best run: <b>' + esc(br.name) + '</b> won ' + br.n + ' in a row' : '') + '</div>';
         }
@@ -8946,9 +8951,9 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       }
       h += '<div class="sp"></div>';
       if (Array.isArray(data) && data.length) h += '<button class="btn gold" id="rcShare" type="button">📤 Share Friends Record</button>';
-      var sinceV = Number(localStorage.getItem('r88_rec_since') || 0);
-      if (sinceV) h += '<div class="msg" style="padding:4px">Showing games after ' + new Date(sinceV).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' on this phone</div><button class="btn" id="rcUnclear" type="button">Show everything again</button>';
-      else if (Array.isArray(data) && data.length) h += '<button class="btn" id="rcClear" type="button">🧹 Clear on this phone</button>';
+      var hn = hideNote();
+      if (hn) h += '<div class="msg" style="padding:4px">Some games are hidden on this phone (cleared ' + hn.replace('since ', '') + ')</div><button class="btn" id="rcUnclear" type="button">Show everything again</button>';
+      if (Array.isArray(data) && data.length) h += '<button class="btn" id="rcClear" type="button">🧹 ' + (tab === 'today' ? 'Clear today' : 'Clear all') + ' on this phone</button>';
       if (wipeOpen) { h += '<button class="btn red" id="rcWipe" type="button">Wipe for everybody</button>'; if (localStorage.getItem('r88_rec_backup')) h += '<button class="btn" id="rcUndoWipe" type="button">Undo last wipe</button>'; }
       h += '<button class="btn" id="rcBack2" type="button">Back</button>';
     } else {
@@ -8990,8 +8995,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       shareText(t);
     };
     var tt = ov.querySelector('.tt'); if (tt && view === 'list') tt.onclick = function () { var n = Date.now(); ttTaps = (n - ttTime < 1500) ? ttTaps + 1 : 1; ttTime = n; if (ttTaps >= 7) { ttTaps = 0; wipeOpen = !wipeOpen; draw(); } };
-    var cl = ov.querySelector('#rcClear'); if (cl) cl.onclick = function () { showConfirm('Clear on this phone?', 'Your Friends Record will start fresh on this phone only. Nothing is deleted. Friends still see everything.', 'Clear', function () { localStorage.setItem('r88_rec_since', String(Date.now())); draw(); }); };
-    var uc = ov.querySelector('#rcUnclear'); if (uc) uc.onclick = function () { localStorage.removeItem('r88_rec_since'); draw(); };
+    var cl = ov.querySelector('#rcClear'); if (cl) cl.onclick = function () { showConfirm(tab === 'today' ? 'Clear today on this phone?' : 'Clear all on this phone?', (tab === 'today' ? 'Today\'s games will be hidden on this phone, in Today and in All time. Older days stay.' : 'All games will be hidden on this phone.') + ' Nothing is deleted. Friends still see everything.', 'Clear', function () { addHide(tab === 'today' ? dayStart() : 0); draw(); }); };
+    var uc = ov.querySelector('#rcUnclear'); if (uc) uc.onclick = function () { clearHide(); draw(); };
     var uw = ov.querySelector('#rcUndoWipe'); if (uw) uw.onclick = function () { try { var bk = JSON.parse(localStorage.getItem('r88_rec_backup') || '[]'); var i = 0; Promise.all(bk.map(function (g) { return window.R88Db.put(ROOT + '/b' + Date.now() + '_' + (i++), g); })).then(function () { localStorage.removeItem('r88_rec_backup'); load(); try { showToast('Records restored', 2500); } catch (e) {} }); } catch (e) {} };
     var rs = ov.querySelector('#rcWipe');
     if (rs) rs.onclick = function () {
