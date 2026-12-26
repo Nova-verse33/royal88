@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 i</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 k</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -8601,6 +8601,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       } else if (scr === 'screen-verdict' && document.getElementById('verdictLeaveBtn')) {
         var lb = document.getElementById('verdictLeaveBtn').getBoundingClientRect();
         compact = true; top = Math.round(Math.max(2, lb.top + lb.height / 2 - 18)) + 'px';
+      } else if (scr === 'screen-lobby' && document.getElementById('r88RoomSpacer') && document.getElementById('r88RoomSpacer').offsetHeight > 0) {
+        var spr = document.getElementById('r88RoomSpacer').getBoundingClientRect(); compact = true; top = Math.round(spr.top + 2) + 'px';
       } else {
         var pill = document.querySelector('.screen.active .room-code-strip');
         var pr = pill && pill.getBoundingClientRect();
@@ -8954,7 +8956,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       var hn = hideNote();
       if (hn) h += '<div class="msg" style="padding:4px">Some games are hidden on this phone (cleared ' + hn.replace('since ', '') + ')</div><button class="btn" id="rcUnclear" type="button">Show everything again</button>';
       if (Array.isArray(data) && data.length) h += '<button class="btn" id="rcClear" type="button">🧹 ' + (tab === 'today' ? 'Clear today' : 'Clear all') + ' on this phone</button>';
-      if (wipeOpen) { h += '<button class="btn red" id="rcWipe" type="button">Wipe for everybody</button>'; if (localStorage.getItem('r88_rec_backup')) h += '<button class="btn" id="rcUndoWipe" type="button">Undo last wipe</button>'; }
+      if (wipeOpen) { h += '<button class="btn red" id="rcWipe" type="button">' + (tab === 'today' ? 'Wipe today for everybody' : 'Wipe ALL for everybody') + '</button>'; if (localStorage.getItem('r88_rec_backup')) h += '<button class="btn" id="rcUndoWipe" type="button">Undo last wipe</button>'; }
       h += '<button class="btn" id="rcBack2" type="button">Back</button>';
     } else {
       var p = stats().filter(function (x) { return x.key === who; })[0];
@@ -9000,16 +9002,19 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     var uw = ov.querySelector('#rcUndoWipe'); if (uw) uw.onclick = function () { try { var bk = JSON.parse(localStorage.getItem('r88_rec_backup') || '[]'); var i = 0; Promise.all(bk.map(function (g) { return window.R88Db.put(ROOT + '/b' + Date.now() + '_' + (i++), g); })).then(function () { localStorage.removeItem('r88_rec_backup'); load(); try { showToast('Records restored', 2500); } catch (e) {} }); } catch (e) {} };
     var rs = ov.querySelector('#rcWipe');
     if (rs) rs.onclick = function () {
-      showConfirm('Wipe for everybody?', 'This deletes every friend\'s wins and history on all phones. A backup stays on this phone for Undo.', 'Wipe', function () {
+      var td = tab === 'today', ds1 = dayStart();
+      showConfirm(td ? 'Wipe today for everybody?' : 'Wipe ALL for everybody?', (td ? 'This deletes only today\'s games on all phones. Older days stay.' : 'This deletes every game of every day on all phones.') + ' A backup stays on this phone for Undo.', 'Wipe', function () {
         if (!window.R88Db) return;
-        try { localStorage.setItem('r88_rec_backup', JSON.stringify(data || [])); } catch (e) {}
-        window.R88Db.del('r88v1/records').then(function () { data = []; draw(); try { showToast('All records reset', 2500); } catch (e) {} }).catch(function () { try { showToast('Could not reset. Check your internet.', 3500); } catch (e) {} });
+        var gone = (data || []).filter(function (g) { return !td || (g.t || 0) >= ds1; });
+        try { localStorage.setItem('r88_rec_backup', JSON.stringify(gone)); } catch (e) {}
+        var job = td ? Promise.all(gone.map(function (g) { return window.R88Db.del(ROOT + '/' + g._k); })) : window.R88Db.del('r88v1/records');
+        job.then(function () { data = (data || []).filter(function (g) { return gone.indexOf(g) < 0; }); draw(); try { showToast(td ? 'Today wiped' : 'All records wiped', 2500); } catch (e) {} }).catch(function () { try { showToast('Could not wipe. Check your internet.', 3500); } catch (e) {} });
       });
     };
   }
   function load() {
     if (!window.R88Db) { data = false; draw(); return; }
-    window.R88Db.get(ROOT).then(function (v) { data = v ? Object.keys(v).map(function (k) { return v[k]; }).filter(Boolean) : []; if (ov.style.display === 'block') draw(); }).catch(function () { data = false; if (ov.style.display === 'block') draw(); });
+    window.R88Db.get(ROOT).then(function (v) { data = v ? Object.keys(v).map(function (k) { if (v[k]) v[k]._k = k; return v[k]; }).filter(Boolean) : []; if (ov.style.display === 'block') draw(); }).catch(function () { data = false; if (ov.style.display === 'block') draw(); });
   }
   function open() { view = 'list'; tab = 'today'; data = null; ov.style.display = 'block'; draw(); ov.scrollTop = 0; load(); }
   function close() { ov.style.display = 'none'; }
@@ -9030,14 +9035,22 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
   }, 800);
 
   // ---- save a finished game (owner's phone only) ----
+  var seen = {}, lastRec = false;
+  setInterval(function () { try {
+    if (window.__r88Rec && !lastRec) { /* just recorded */ }
+    if (lastRec && !window.__r88Rec) seen = {};
+    lastRec = !!window.__r88Rec;
+    if (!state.matchStarted || !isOwner()) return;
+    [0, 1, 2, 3, 4, 5].forEach(function (i) { var s = seatsData[i]; if (s && ((s.role === 'Human' && s.joined !== false) || i === state.ownerSeatIdx) && String(s.name || '').trim()) seen[i] = { name: String(s.name).trim(), team: s.team }; });
+  } catch (e) {} }, 700);
   window.r88RecordGame = function (win) {
     try {
       if (window.__r88Rec || !isOwner() || window.__r88NoCount || !window.R88Db) return;
-      var hum = [0, 1, 2, 3, 4, 5].filter(function (i) { return isSeatOccupiedByJoinedHuman(i); });
+      var hum = [0, 1, 2, 3, 4, 5].filter(function (i) { return isSeatOccupiedByJoinedHuman(i) || seen[i]; });
       if (hum.length < 2) return;
       window.__r88Rec = true;
       if (win !== 1 && win !== 2) return; var lose = win === 1 ? 2 : 1;
-      var nm = function (team) { return hum.filter(function (i) { return seatsData[i].team === team; }).map(function (i) { return String(seatsData[i].name || '').trim(); }).filter(Boolean); };
+      var nm = function (team) { return hum.filter(function (i) { return (seen[i] ? seen[i].team : seatsData[i].team) === team; }).map(function (i) { return seen[i] ? seen[i].name : String(seatsData[i].name || '').trim(); }).filter(Boolean); };
       var g = { t: Date.now(), w: nm(win), l: nm(lose), pw: Number(state.teamPts[win] || 0), pl: Number(state.teamPts[lose] || 0) };
       try { if (state.courtMode && state.courtCallerIdx !== null) { var ci = state.courtCallerIdx, n6 = 0; (state.trickLogs || []).some(function (t) { if (t.winnerSeatIdx === ci) { n6++; return false; } return true; }); g.c = 1; g.cn = String(seatsData[ci].name || '').trim(); g.cw = seatsData[ci].team === win ? 1 : 0; g.cf = g.cw ? 0 : n6 + 1; } } catch (e) {}
       var key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -9151,6 +9164,14 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
 .r88sheet .chips button:nth-child(-n+9){width:45.4px!important;min-width:0!important;padding-left:0!important;padding-right:0!important}
 
 .home-screen .crest-wrap{zoom:1.12}
+
+#r88VoicePop{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(5,8,25,.55);padding:20px}
+#r88VoicePop .vp{width:100%;max-width:340px;background:#141C4A;border:1.5px solid #F4B429;border-radius:18px;padding:16px 18px;box-shadow:0 12px 36px rgba(0,0,0,.6);color:#fff;text-align:center}
+#r88VoicePop .t{font-weight:800;font-size:18px;color:#F4B429}
+#r88VoicePop .s{font-size:13.5px;color:#cbd5ff;margin:6px 0 14px;line-height:1.4}
+#r88VoicePop .b{display:flex;gap:10px}
+#r88VoicePop button{flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:15px;border:1px solid #8a6d2b;background:transparent;color:#cbd5ff}
+#r88VoicePop button.y{background:#F4B429;color:#111;border-color:#F4B429}
 
 </style>
 <script id="r88-dec21">
@@ -9530,6 +9551,45 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
   try { new MutationObserver(function () { tick(); }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] }); } catch (e) {}
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') { lastScr = ''; tick(); } }, true);
   window.addEventListener('resize', function () { lastScr = ''; });
+})();
+
+/* ===== dec 22 k: room buttons row above the penalties box + join voice popup ===== */
+(function () {
+  function penBox() {
+    var lob = document.getElementById('screen-lobby'); if (!lob) return null;
+    var t = [].slice.call(lob.querySelectorAll('*')).find(function (e) { return e.children.length === 0 && /^No\. of penalties/.test((e.textContent || '').trim()); });
+    if (!t) return null; var b = t; while (b.parentElement && b.parentElement.children.length < 4 && b.parentElement !== lob) b = b.parentElement; return b;
+  }
+  function spacer() {
+    try {
+      var on = online.enabled && innerHeight >= 760 && document.querySelector('.screen.active') && document.querySelector('.screen.active').id === 'screen-lobby';
+      var sp = document.getElementById('r88RoomSpacer');
+      if (!on) { if (sp) sp.style.display = 'none'; return; }
+      var pb = penBox(); if (!pb) return;
+      if (!sp) { sp = document.createElement('div'); sp.id = 'r88RoomSpacer'; sp.style.cssText = 'height:40px;flex:none'; }
+      if (sp.nextSibling !== pb) pb.parentElement.insertBefore(sp, pb);
+      var lob = document.getElementById('screen-lobby'), shown = sp.style.display !== 'none';
+      if (shown) { if (lob.scrollHeight > lob.clientHeight + 1) sp.style.display = 'none'; }
+      else { sp.style.display = ''; if (lob.scrollHeight > lob.clientHeight + 1) sp.style.display = 'none'; }
+    } catch (e) {}
+  }
+  var lastRoom = '';
+  function popup() {
+    try {
+      var a = document.querySelector('.screen.active');
+      if (!online.enabled || !a || a.id !== 'screen-lobby' || !online.roomCode || lastRoom === online.roomCode) return;
+      lastRoom = online.roomCode;
+      var d = document.createElement('div'); d.id = 'r88VoicePop';
+      d.innerHTML = '<div class="vp"><div class="t">🎙 Join voice call?</div><div class="s">Talk with your friends while you play. You can leave any time.</div><div class="b"><button type="button" class="y">Join voice</button><button type="button" class="n">Not now</button></div></div>';
+      document.body.appendChild(d);
+      try { window.r88Fx && window.r88Fx.haptic('tapStrong'); } catch (e) {}
+      var closed = false; function close() { if (closed) return; closed = true; d.remove(); }
+      d.querySelector('.n').onclick = close;
+      d.querySelector('.y').onclick = function () { close(); try { document.getElementById('r88MicBtn').click(); setTimeout(function () { var v = document.querySelector('#r88Voice .vbtn'); if (v && !v.disabled) v.click(); setTimeout(function () { var x = document.querySelector('#r88Voice .x'); x && x.click(); }, 500); }, 200); } catch (e) {} };
+      setTimeout(close, 10000);
+    } catch (e) {}
+  }
+  setInterval(function () { spacer(); popup(); }, 500);
 })();
 
 </script>
