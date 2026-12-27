@@ -30,7 +30,7 @@
   setInterval(function () { var n = Date.now(), g = n - last; last = n; if (g > 1500 && document.visibilityState === 'visible') R88Log('lag', 'screen thread was busy for ' + g + ' ms'); }, 500);
 })();
 </script>
-<meta name="r88-build" content="dec26f" />
+<meta name="r88-build" content="dec26g" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 26 f</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 26 g</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -4222,6 +4222,7 @@
 
     function startNewRound(rotateDealer = false) {
       window.__r88Rec = false;
+      try { window.__r88SeenReset && window.__r88SeenReset(); } catch (e) {}
       state.matchStarted = true;
       clearTimers();
       syncPlayerNameFromInput();
@@ -9168,6 +9169,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
 
   // ---- save a finished game (owner's phone only) ----
   var seen = {}, lastRec = false;
+  window.__r88SeenReset = function () { seen = {}; };
   setInterval(function () { try {
     if (window.__r88Rec && !lastRec) { /* just recorded */ }
     if (lastRec && !window.__r88Rec) seen = {};
@@ -9179,6 +9181,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     try {
       if (window.__r88Rec || !isOwner() || window.__r88NoCount || !window.R88Db) return;
       var hum = [0, 1, 2, 3, 4, 5].filter(function (i) { return isSeatOccupiedByJoinedHuman(i) || seen[i]; });
+      var names = {}, ordered = [state.ownerSeatIdx].concat(hum.filter(function (i) { return isSeatOccupiedByJoinedHuman(i); }), hum);
+      hum = ordered.filter(function (i, k) { if (ordered.indexOf(i) !== k || hum.indexOf(i) < 0) return false; var n = String((seen[i] ? seen[i].name : seatsData[i].name) || '').trim().toLowerCase(); if (!n || names[n]) return false; names[n] = 1; return true; });
       if (hum.length < 2) return;
       window.__r88Rec = true;
       if (win !== 1 && win !== 2) return; var lose = win === 1 ? 2 : 1;
