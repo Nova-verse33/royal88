@@ -30,7 +30,7 @@
   setInterval(function () { var n = Date.now(), g = n - last; last = n; if (g > 1500 && document.visibilityState === 'visible') R88Log('lag', 'screen thread was busy for ' + g + ' ms'); }, 500);
 })();
 </script>
-<meta name="r88-build" content="dec20j" />
+<meta name="r88-build" content="dec26d" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -46,9 +46,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --navy-bg: #17204D;
-      --navy-panel: #1F2A61;
-      --navy-card: #121A40;
+      --navy-bg: var(--n17204d,#17204D);
+      --navy-panel: var(--n1f2a61,#1F2A61);
+      --navy-card: var(--n121a40,#121A40);
       --navy-border: rgba(244, 180, 41, 0.28);
       --gold: #F4B429;
       --gold-bright: #FACC4D;
@@ -72,7 +72,7 @@
     .name-input:disabled { opacity: 0.65; cursor: not-allowed; }
 
     body {
-      background: radial-gradient(circle at top, #223072 0%, #0D1330 100%);
+      background: radial-gradient(circle at top, var(--n223072,#223072) 0%, var(--n0d1330,#0D1330) 100%);
       color: var(--ivory);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
@@ -85,7 +85,7 @@
     .preview-toolbar {
       width: 100%;
       max-width: 420px;
-      background: rgba(18, 26, 64, 0.94);
+      background: rgba(var(--c121a40,18,26,64),0.94);
       border: 1px solid var(--navy-border);
       border-radius: 14px;
       padding: 10px;
@@ -119,7 +119,7 @@
     }
 
     .screen-tab {
-      background: #17204D;
+      background: var(--n17204d,#17204D);
       color: var(--muted);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 9px;
@@ -141,7 +141,7 @@
       width: 100%;
       max-width: 390px;
       min-height: 760px;
-      background: linear-gradient(180deg, #1B2559 0%, #141C45 100%);
+      background: linear-gradient(180deg, var(--n1b2559,#1B2559) 0%, var(--n141c45,#141C45) 100%);
       border: 2px solid rgba(244, 180, 41, 0.45);
       border-radius: 28px;
       overflow: hidden;
@@ -166,7 +166,7 @@
     .home-screen {
       padding: 20px 18px 16px;
       justify-content: space-between;
-      background: radial-gradient(circle at 50% 18%, #28367D 0%, #17204D 62%, #11183A 100%);
+      background: radial-gradient(circle at 50% 18%, var(--n28367d,#28367D) 0%, var(--n17204d,#17204D) 62%, var(--n11183a,#11183A) 100%);
     }
 
     .crest-wrap {
@@ -204,7 +204,7 @@
 
     .name-input {
       width: 100%;
-      background: rgba(16, 23, 56, 0.92);
+      background: rgba(var(--c101738,16,23,56),0.92);
       border: 1.5px solid rgba(244, 180, 41, 0.35);
       border-radius: 12px;
       padding: 12px 14px;
@@ -242,7 +242,7 @@
 
     .btn-navy-option {
       width: 100%;
-      background: rgba(24, 34, 80, 0.92);
+      background: rgba(var(--c182250,24,34,80),0.92);
       color: var(--ivory);
       border: 1.5px solid rgba(244, 180, 41, 0.36);
       border-radius: 13px;
@@ -267,7 +267,7 @@
       flex-shrink: 0;
     }
 
-    .chip-bot { background: rgba(21, 28, 63, 0.22); color: #151C3F; }
+    .chip-bot { background: rgba(var(--c151c3f,21,28,63),0.22); color: #151C3F; }
     .chip-crown { background: rgba(244, 180, 41, 0.2); color: #FACC4D; }
     .chip-link { background: rgba(94, 162, 255, 0.2); color: #7CC0FF; }
 
@@ -310,7 +310,7 @@
     .lobby-screen .team-heads { margin-bottom: 2px !important; }
     .lobby-screen .seat-card { min-width: 0; }
     .lobby-screen .seat-card > div:last-child .seat-role-btn { flex: 1; min-width: 0; justify-content: center; text-align: center; }
-    #fillBotsBtn { width: 100%; padding: 9px; border-radius: 12px; background: rgba(24,34,80,.92); border: 1.5px solid rgba(244,180,41,.45); color: #E5E9FF; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+    #fillBotsBtn { width: 100%; padding: 9px; border-radius: 12px; background: rgba(var(--c182250,24,34,80),.92); border: 1.5px solid rgba(244,180,41,.45); color: #E5E9FF; font-weight: 800; font-size: 13.5px; cursor: pointer; }
     .lobby-screen .seat-card > div:last-child { display: flex !important; gap: 5px !important; }
     .lobby-screen .seat-card > div:last-child button { flex: 1 1 0 !important; min-width: 0 !important; font-size: 11px !important; padding: 5px 4px !important; white-space: nowrap; }
     .lobby-screen .penalty-section { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px !important; }
@@ -334,9 +334,9 @@
     .lobby-screen .penalty-section .stepper-row { margin: 4px 0 0 !important; gap: 12px; }
     .lobby-screen .penalty-section .step-btn { width: 34px; height: 34px; font-size: 18px; }
     .lobby-screen .penalty-section .bid-number-box { font-size: 20px; padding: 4px 10px; min-width: 70px; width: 76px !important; }
-    #noCountRow { display: none; align-items: center; justify-content: space-between; gap: 8px; background: rgba(16,23,56,.9); border: 1px solid rgba(244,180,41,.35); border-radius: 12px; padding: 8px 12px; font-size: 12.5px; font-weight: 800; color: #E5E9FF; cursor: pointer; }
+    #noCountRow { display: none; align-items: center; justify-content: space-between; gap: 8px; background: rgba(var(--c101738,16,23,56),.9); border: 1px solid rgba(244,180,41,.35); border-radius: 12px; padding: 8px 12px; font-size: 12.5px; font-weight: 800; color: #E5E9FF; cursor: pointer; }
     #noCountRow small { font-weight: 500; color: #9FB0E8; font-size: 10.5px; display: block; }
-    #noCountRow .sw { width: 42px; height: 24px; border-radius: 12px; background: #3a4272; position: relative; flex: none; transition: background .15s; }
+    #noCountRow .sw { width: 42px; height: 24px; border-radius: 12px; background: var(--n3a4272,#3a4272); position: relative; flex: none; transition: background .15s; }
     #noCountRow .sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 9px; background: #fff; transition: left .15s; }
     #noCountRow.on .sw { background: #15803d; }
     #noCountRow.on .sw::after { left: 21px; }
@@ -418,7 +418,7 @@
     .top-score-bar {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr 1.15fr;
-      background: #101738;
+      background: var(--n101738,#101738);
       border-bottom: 1px solid rgba(244, 180, 41, 0.25);
       padding: 8px 8px;
       align-items: center;
@@ -459,13 +459,13 @@
       grid-template-columns: repeat(6, 1fr);
       gap: 4px;
       padding: 10px 8px 6px;
-      background: rgba(13, 19, 48, 0.85);
+      background: rgba(var(--c0d1330,13,19,48),0.85);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .p-slot {
       position: relative;
-      background: #141D47;
+      background: var(--n141d47,#141D47);
       border-radius: 8px;
       padding: 7px 3px 6px;
       text-align: center;
@@ -476,7 +476,7 @@
     .p-slot.t2 { border-color: var(--team2-crimson); }
     .p-slot.active-turn {
       box-shadow: 0 0 0 1.5px var(--gold);
-      background: #1D2961;
+      background: var(--n1d2961,#1D2961);
     }
 
     .p-badge {
@@ -506,7 +506,7 @@
       filter: drop-shadow(0 1px 2px rgba(0,0,0,0.7));
     }
 
-    .p-badge.mic { left: auto; right: -4px; top: auto; bottom: -6px; transform: none; background: #3a4272; border-radius: 50%; width: 16px; height: 16px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; }
+    .p-badge.mic { left: auto; right: -4px; top: auto; bottom: -6px; transform: none; background: var(--n3a4272,#3a4272); border-radius: 50%; width: 16px; height: 16px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; }
     .p-badge.winner { left: -4px; top: -8px; bottom: auto; transform: none; background: none; padding: 0; font-size: 12px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.7)); }
     .chat-row { position: relative; flex: none; height: 0; }
     .chat-row.chat-on { height: 72px; margin-bottom: 6px; }
@@ -527,7 +527,7 @@
     .room-code-strip { justify-content: center; margin: 4px 0 0; }
     .rcs-pill {
       display: inline-flex; gap: 6px; align-items: center;
-      background: rgba(18, 26, 64, 0.95);
+      background: rgba(var(--c121a40,18,26,64),0.95);
       border: 1px solid rgba(244, 180, 41, 0.5);
       border-radius: 999px; padding: 3px 12px;
       font-size: 11.5px; font-weight: 800; color: var(--gold-bright);
@@ -566,7 +566,7 @@
     /* ================= SHARED HAND CARDS ================= */
     .hand-area {
       padding: 6px 8px 12px;
-      background: #0F1638;
+      background: var(--n0f1638,#0F1638);
     }
 
     .hand-prompt {
@@ -630,7 +630,7 @@
 
     .bid-modal-card {
       margin: 2px 14px 8px;
-      background: #182254;
+      background: var(--n182254,#182254);
       border: 1.5px solid var(--gold);
       border-radius: 18px;
       padding: 14px;
@@ -661,7 +661,7 @@
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background: #11183D;
+      background: var(--n11183d,#11183D);
       border: 1.5px solid rgba(244, 180, 41, 0.45);
       color: var(--ivory);
       font-size: 22px;
@@ -673,7 +673,7 @@
       min-width: 82px;
       padding: 8px 14px;
       border-radius: 12px;
-      background: #101638;
+      background: var(--n101638,#101638);
       border: 1.5px solid var(--gold);
       font-size: 26px;
       font-weight: 800;
@@ -700,7 +700,7 @@
     }
 
     .pass-btn {
-      background: #25316B;
+      background: var(--n25316b,#25316B);
       color: var(--ivory);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 11px;
@@ -725,7 +725,7 @@
     .trick-screen { justify-content: flex-start; --tw: calc((min(100vw, 480px) - 20px - 88px - 8px - 18px - 14px) / 3); }
 
     /* ----- dealing screen ----- */
-    .card-back { background: linear-gradient(135deg,#253373,#121A40); border: 1.5px solid #F4B429; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #FACC4D; box-sizing: border-box; width: 100%; font-size: 22px; box-shadow: 0 3px 8px rgba(0,0,0,0.38); }
+    .card-back { background: linear-gradient(135deg,var(--n253373,#253373),var(--n121a40,#121A40)); border: 1.5px solid #F4B429; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #FACC4D; box-sizing: border-box; width: 100%; font-size: 22px; box-shadow: 0 3px 8px rgba(0,0,0,0.38); }
     .deck-stack { position: relative; width: 76px; height: 92px; margin: 0 auto; }
     .deck-stack .card-back { position: absolute; left: 0; top: 0; width: 76px; height: 92px; }
     .deal-seat { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 5px 2px 4px; border-radius: 10px; border: 1.5px solid transparent; }
@@ -782,7 +782,7 @@
     }
 
     .trump-box {
-      background: rgba(16, 23, 56, 0.9);
+      background: rgba(var(--c101738,16,23,56),0.9);
       border: 1.5px dashed rgba(244, 180, 41, 0.45);
       border-radius: 12px;
       padding: 8px 5px;
@@ -810,7 +810,7 @@
     }
 
     .trick-grid-panel {
-      background: rgba(16, 23, 56, 0.78);
+      background: rgba(var(--c101738,16,23,56),0.78);
       border: 1px solid rgba(244, 180, 41, 0.24);
       border-radius: 14px;
       padding: 8px;
@@ -848,7 +848,7 @@
     .settings-screen { padding: 16px; gap: 14px; }
 
     .settings-card {
-      background: #182254;
+      background: var(--n182254,#182254);
       border: 1.5px solid var(--gold);
       border-radius: 18px;
       padding: 16px 14px;
@@ -876,7 +876,7 @@
     .toggle-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
     .opt-btn {
-      background: #11183D;
+      background: var(--n11183d,#11183D);
       color: var(--muted);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 10px;
@@ -897,12 +897,12 @@
     .verdict-screen {
       padding: 0;
       justify-content: space-between;
-      background: linear-gradient(180deg, #101738 0%, #0C122D 100%);
+      background: linear-gradient(180deg, var(--n101738,#101738) 0%, var(--n0c122d,#0C122D) 100%);
     }
 
     .verdict-modal-shell {
       margin: 10px 12px;
-      background: #141D47;
+      background: var(--n141d47,#141D47);
       border: 1.5px solid var(--gold);
       border-radius: 18px;
       overflow: hidden;
@@ -915,7 +915,7 @@
     .verdict-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #0F1638;
+      background: var(--n0f1638,#0F1638);
       border-bottom: 1px solid rgba(244, 180, 41, 0.25);
       flex-shrink: 0;
     }
@@ -965,7 +965,7 @@
     }
 
     .score-box-t1 {
-      background: #101738;
+      background: var(--n101738,#101738);
       border: 1.5px solid var(--gold);
       border-radius: 12px;
       padding: 12px 8px;
@@ -973,7 +973,7 @@
     }
 
     .score-box-t2 {
-      background: #101738;
+      background: var(--n101738,#101738);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 12px;
       padding: 12px 8px;
@@ -1003,7 +1003,7 @@
     }
 
     .log-trick-card {
-      background: #101738;
+      background: var(--n101738,#101738);
       border: 1px solid rgba(244, 180, 41, 0.25);
       border-radius: 12px;
       padding: 9px;
@@ -1097,7 +1097,7 @@
     .verdict-footer-bar {
       padding: 10px 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
-      background: #0F1638;
+      background: var(--n0f1638,#0F1638);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1142,7 +1142,7 @@
       padding: 0; justify-content: center; align-items: center;
       touch-action: manipulation; -webkit-text-size-adjust: 100%;
       user-select: none; -webkit-user-select: none;
-      background: #0D1330;
+      background: var(--n0d1330,#0D1330);
     }
     input, textarea { user-select: text; -webkit-user-select: text; }
     .name-input, .seat-name-input { font-size: 16px !important; }
@@ -1164,7 +1164,7 @@
     }
 
     .r88-toast { position:absolute; left:12px; right:12px; top:calc(env(safe-area-inset-top, 0px) + 8px); z-index:60;
-      background:rgba(20,28,69,0.97); border:1.5px solid var(--gold); color:var(--ivory); border-radius:12px;
+      background:rgba(var(--c141c45,20,28,69),0.97); border:1.5px solid var(--gold); color:var(--ivory); border-radius:12px;
       padding:10px 12px; font-size:12.5px; font-weight:700; text-align:center; line-height:1.35;
       box-shadow:0 8px 24px rgba(0,0,0,0.55); opacity:0; pointer-events:none; transform:translateY(-12px);
       transition:opacity .2s ease, transform .2s ease; }
@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 22 k</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 26 d</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -1581,7 +1581,7 @@
       <div class="seats-grid" id="lobbySeatsGrid"></div>
       <button type="button" id="fillBotsBtn">🤖 Switch all remaining seats to bots</button>
 
-      <div id="onlineJoinBox" style="display:none;background:rgba(16,23,56,0.95);border:1.5px solid var(--gold);border-radius:12px;padding:10px;gap:8px;flex-direction:column;">
+      <div id="onlineJoinBox" style="display:none;background:rgba(var(--c101738,16,23,56),0.95);border:1.5px solid var(--gold);border-radius:12px;padding:10px;gap:8px;flex-direction:column;">
         <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);">🌐 Join Friend's Room</div>
         <div style="display:flex;gap:8px;">
           <input id="joinRoomCodeInput" class="name-input" type="text" maxlength="6" placeholder="Enter 6-digit code" style="padding:8px 10px;font-size:14px;letter-spacing:0.12em;" />
@@ -1589,10 +1589,10 @@
         </div>
         <div id="onlineStatusMsg" style="font-size:11px;color:var(--muted);font-weight:600;"></div>
       </div>
-      <div id="onlineRoomInfoBar" style="display:none;background:rgba(16,23,56,0.85);border:1px solid rgba(94,162,255,0.35);border-radius:10px;padding:7px 10px;font-size:11px;color:#93C5FD;font-weight:700;text-align:center;"></div>
+      <div id="onlineRoomInfoBar" style="display:none;background:rgba(var(--c101738,16,23,56),0.85);border:1px solid rgba(94,162,255,0.35);border-radius:10px;padding:7px 10px;font-size:11px;color:#93C5FD;font-weight:700;text-align:center;"></div>
 
 
-      <div class="penalty-section" style="background:rgba(16,23,56,0.92);border:1px solid rgba(244,180,41,0.3);border-radius:12px;padding:8px 10px 10px;">
+      <div class="penalty-section" style="background:rgba(var(--c101738,16,23,56),0.92);border:1px solid rgba(244,180,41,0.3);border-radius:12px;padding:8px 10px 10px;">
         <div class="setting-group-label" style="text-align:center;margin-bottom:0;">No. of penalties to end the game</div>
         <div class="stepper-row" style="margin:6px 0 0;">
         <button class="step-btn penalty-minus" type="button" aria-label="Decrease penalty limit">−</button>
@@ -1602,7 +1602,7 @@
       </div>
 
       <div id="noCountRow"><span>Do not count this game<small>Owner only, for testing</small></span><span class="sw"></span></div>
-      <div id="lobbyStatusBanner" style="background:rgba(16,23,56,0.92);border:1px solid rgba(244,180,41,0.3);border-radius:10px;padding:8px 10px;font-size:11.5px;color:var(--gold-bright);text-align:center;font-weight:700;">
+      <div id="lobbyStatusBanner" style="background:rgba(var(--c101738,16,23,56),0.92);border:1px solid rgba(244,180,41,0.3);border-radius:10px;padding:8px 10px;font-size:11.5px;color:var(--gold-bright);text-align:center;font-weight:700;">
         6/6 Humans joined · Ready to start
       </div>
 
@@ -1638,7 +1638,7 @@
           <button class="lowered-gear-btn" data-jump="settings" title="Settings">⚙</button>
         </div>
 
-        <div id="botBiddingStatusCard" style="display:none;margin:12px 14px;background:rgba(16,23,56,0.92);border:1.5px solid rgba(244,180,41,0.32);border-radius:16px;padding:20px 14px;text-align:center;">
+        <div id="botBiddingStatusCard" style="display:none;margin:12px 14px;background:rgba(var(--c101738,16,23,56),0.92);border:1.5px solid rgba(244,180,41,0.32);border-radius:16px;padding:20px 14px;text-align:center;">
           <div style="font-family:'Cinzel',serif;font-size:17px;font-weight:800;color:var(--gold);margin-bottom:6px;" id="botBiddingTitle">Bots Are Bidding</div>
           <div style="font-size:12px;color:var(--muted);" id="botBiddingSub">Waiting for other seats...</div>
         </div>
@@ -2053,6 +2053,7 @@
           plays: l.plays.map(p => ({ ...p, card: { ...p.card } }))
         })),
         teamNames: { ...(online.teamNames || {}) },
+        testMode: !!window.__r88NoCount,
         teamPts: { ...state.teamPts },
         teamPenalties: { ...state.teamPenalties },
         penaltyTarget: state.penaltyTarget,
@@ -2180,6 +2181,7 @@
         state.leadSuit = gs.leadSuit;
         state.currentTrick = gs.currentTrick || [];
         if (gs.trickLogs !== undefined || !state.trickLogs) state.trickLogs = gs.trickLogs || [];
+        if (!online.isHost) window.__r88NoCount = !!gs.testMode;
         if (gs.teamNames) { online.teamNames = { 1: gs.teamNames[1] || '', 2: gs.teamNames[2] || '' }; refreshTeamHeads(); }
         state.teamPts = gs.teamPts || { 1: 0, 2: 0 };
         state.teamPenalties = gs.teamPenalties || { 1: 0, 2: 0 };
@@ -2741,8 +2743,8 @@
       const old = document.getElementById('r88TeamNameBox'); if (old) old.remove();
       if (!online.teamNames) online.teamNames = { 1: '', 2: '' };
       const ov = document.createElement('div'); ov.id = 'r88TeamNameBox';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,8,24,0.78);';
-      ov.innerHTML = '<div style="max-width:320px;width:100%;background:linear-gradient(180deg,#1B2559,#141C45);border:1.5px solid var(--gold);border-radius:16px;padding:18px;text-align:center;color:#E5E9FF;"><div style="font-family:Cinzel,serif;font-weight:800;font-size:18px;color:var(--gold);margin-bottom:10px;">Team ' + n + ' name</div><input id="r88TeamNameInp" maxlength="12" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;background:#0F1636;border:1.5px solid rgba(244,180,41,.5);color:#fff;font-size:16px;font-weight:800;text-align:center;margin-bottom:12px;" placeholder="Team ' + n + '"/><div style="display:flex;gap:10px;"><button type="button" id="r88TnCancel" class="btn-navy-option" style="flex:1;justify-content:center;">Cancel</button><button type="button" id="r88TnSave" class="btn-gold-primary" style="flex:1;">Save</button></div></div>';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(var(--c050818,5,8,24),0.78);';
+      ov.innerHTML = '<div style="max-width:320px;width:100%;background:linear-gradient(180deg,var(--n1b2559,#1B2559),var(--n141c45,#141C45));border:1.5px solid var(--gold);border-radius:16px;padding:18px;text-align:center;color:#E5E9FF;"><div style="font-family:Cinzel,serif;font-weight:800;font-size:18px;color:var(--gold);margin-bottom:10px;">Team ' + n + ' name</div><input id="r88TeamNameInp" maxlength="12" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;background:var(--n0f1636,#0F1636);border:1.5px solid rgba(244,180,41,.5);color:#fff;font-size:16px;font-weight:800;text-align:center;margin-bottom:12px;" placeholder="Team ' + n + '"/><div style="display:flex;gap:10px;"><button type="button" id="r88TnCancel" class="btn-navy-option" style="flex:1;justify-content:center;">Cancel</button><button type="button" id="r88TnSave" class="btn-gold-primary" style="flex:1;">Save</button></div></div>';
       document.body.appendChild(ov);
       const inp = ov.querySelector('#r88TeamNameInp'); inp.value = (online.teamNames && online.teamNames[n]) || ''; setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
       ov.querySelector('#r88TnCancel').onclick = () => ov.remove();
@@ -3205,8 +3207,8 @@
       if (old) old.remove();
       const ov = document.createElement('div');
       ov.id = 'roomNoticeOverlay';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,8,24,0.72);';
-      ov.innerHTML = '<div role="alertdialog" aria-modal="true" style="max-width:320px;width:100%;background:linear-gradient(180deg,#1B2559 0%,#141C45 100%);border:1.5px solid var(--gold);border-radius:16px;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.55);">'
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(var(--c050818,5,8,24),0.72);';
+      ov.innerHTML = '<div role="alertdialog" aria-modal="true" style="max-width:320px;width:100%;background:linear-gradient(180deg,var(--n1b2559,#1B2559) 0%,var(--n141c45,#141C45) 100%);border:1.5px solid var(--gold);border-radius:16px;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.55);">'
         + '<div data-r="title" style="font-family:Cinzel,serif;font-weight:800;font-size:18px;color:var(--gold);margin-bottom:8px;"></div>'
         + '<div data-r="msg" style="font-size:14px;line-height:1.45;color:#E5E9FF;margin-bottom:16px;"></div>'
         + '<button class="btn-gold-primary" type="button">OK</button></div>';
@@ -3556,7 +3558,7 @@
                 maxlength="16"
                 ${canEditThisName ? '' : 'readonly disabled'}
                 aria-label="Player name for player ${s.seat}"
-                style="width:100%;background:rgba(10,15,38,0.85);border:1px solid rgba(244,180,41,0.35);border-radius:7px;padding:4px 7px;color:var(--ivory);font-size:13px;font-weight:800;outline:none;${canEditThisName ? '' : 'opacity:0.7;cursor:not-allowed;'}"
+                style="width:100%;background:rgba(var(--c0a0f26,10,15,38),0.85);border:1px solid rgba(244,180,41,0.35);border-radius:7px;padding:4px 7px;color:var(--ivory);font-size:13px;font-weight:800;outline:none;${canEditThisName ? '' : 'opacity:0.7;cursor:not-allowed;'}"
               />
               ${idx === state.ownerSeatIdx ? `<span style="font-size:9.5px;font-weight:800;color:var(--gold);white-space:nowrap;">(Owner)</span>` : ''}
             </div>
@@ -4227,6 +4229,7 @@
       }
       computeBidOrder();
 
+      window.__voidKey = ''; clearInterval(window.__voidIv);
       const deck = shuffleDeck(createDeck36());
       state.hands = [[], [], [], [], [], []];
       for (let i = 0; i < 36; i++) {
@@ -4235,6 +4238,8 @@
       for (let i = 0; i < 6; i++) {
         state.hands[i] = sortHandCards(state.hands[i]);
       }
+      const zeroSeats = [];
+      for (let i = 0; i < 6; i++) { if (state.hands[i].reduce((a, c) => a + c.pts, 0) === 0) zeroSeats.push(i); }
 
       bidSpokenCount = 0;
       state.currentTurnIdx = (state.dealerIdx + 1) % 6;
@@ -4264,9 +4269,99 @@
       state.dealBatch = 0;
       _dealPrevCounts = [0, 0, 0, 0, 0, 0];
       _dealPrevPhase = null;
+      if (zeroSeats.length) {
+        r88ShowVoid({ kind: 'zero', players: zeroSeats.map(i => ({ name: (seatsData[i] && seatsData[i].name) || ('Player ' + (i + 1)), cards: state.hands[i].map(c => c.id) })) });
+        return;
+      }
       showScreen('deal');
       renderDealScreen(false);
       renderTrickScreen();
+      if (online.enabled && online.isHost) broadcastLobbyAndState();
+    }
+
+    function r88AddSuit(el) {
+      try {
+        if (!el || !state.trumpSuit) return;
+        const sp = document.createElement('span');
+        sp.textContent = ' ' + state.trumpSuit;
+        if (state.trumpSuit === '♥' || state.trumpSuit === '♦') sp.style.color = '#FB7185';
+        el.appendChild(sp);
+      } catch (e) {}
+    }
+
+    function r88ShowVoid(info) {
+      clearTimers();
+      state.roundOver = true; state.resolvingTrick = false; state.awaitingTrumpSelection = false;
+      state.courtMode = false; state.trickLogs = [];
+      state.roundVerdict = Object.assign({ void: true }, info);
+      renderVerdictDetailsForSyncedState();
+    }
+
+    function r88VoidGo() {
+      clearInterval(window.__voidIv); window.__voidKey = '';
+      if (state.roundVerdict && state.roundVerdict.void) startNewRound(false);
+    }
+
+    function r88PaintVoid() {
+      const v = state.roundVerdict;
+      const isHost = !online.enabled || online.isHost;
+      const myTeam = (seatsData[getLocalSeatIdx()] && seatsData[getLocalSeatIdx()].team) || 1;
+      const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const mk = id => createDeck36().find(c => c.id === id);
+      const cardBox = id => '<div style="width:52px;flex:none">' + makeCardHTML(mk(id), { highlight: false, height: 78 }) + '</div>';
+      const banner = document.querySelector('#verdictTabPanel .defeat-banner');
+      if (banner) {
+        banner.style.background = 'linear-gradient(180deg,#8a6a16,#5b4509)'; banner.style.border = '1px solid #F4B429';
+        banner.querySelector('.defeat-title').textContent = '⚪ VOID ROUND';
+        banner.querySelector('.defeat-sub').textContent = v.kind === 'zero'
+          ? v.players.map(p => p.name).join(' and ') + (v.players.length > 1 ? ' have' : ' has') + ' 0 points'
+          : 'No trump ' + v.suit + ' with the opponent team';
+      }
+      const boxes = document.querySelectorAll('#verdictTabPanel .score-vs-grid > div');
+      const t1Label = myTeam === 1 ? tn(1) + ' (You)' : tn(1) + ' (Opponent)';
+      const t2Label = myTeam === 2 ? tn(2) + ' (You)' : tn(2) + ' (Opponent)';
+      if (boxes[0]) boxes[0].innerHTML = '<div style="font-size:12px;font-weight:800;">' + esc(t1Label) + '</div><div style="font-size:21px;font-weight:800;color:#9FB0E8;margin:4px 0;">— pts</div><div style="font-size:11px;color:var(--gold-bright);font-weight:700;">Penalties: ' + state.teamPenalties[1] + '</div>';
+      if (boxes[2]) boxes[2].innerHTML = '<div style="font-size:12px;font-weight:800;">' + esc(t2Label) + '</div><div style="font-size:21px;font-weight:800;color:#9FB0E8;margin:4px 0;">— pts</div><div style="font-size:11px;color:var(--team2-crimson);font-weight:700;">Penalties: ' + state.teamPenalties[2] + '</div>';
+      const bar = document.getElementById('penaltyAlertBar');
+      if (bar) { bar.textContent = 'No penalty. The same dealer deals again. This round is not counted.'; bar.style.background = '#1c2a5c'; bar.style.borderColor = '#F4B429'; bar.style.color = '#FDE7A8'; }
+      const old = document.getElementById('r88VoidExtra'); if (old) old.remove();
+      const ex = document.createElement('div'); ex.id = 'r88VoidExtra';
+      ex.style.cssText = 'margin:12px 0 0;padding:12px;border-radius:14px;background:var(--n0f1738,#0f1738);border:1px solid rgba(244,180,41,.4);text-align:center';
+      if (v.kind === 'zero') {
+        ex.innerHTML = v.players.map(p => '<div style="font-size:13px;font-weight:800;color:#F4B429;margin:0 0 8px">' + esc(p.name) + ' cards (all 0 points)</div><div style="display:flex;gap:4px;justify-content:center;margin-bottom:8px">' + p.cards.map(cardBox).join('') + '</div>').join('')
+          + '<div style="font-size:12px;color:#9FB0E8">A hand with 0 points cannot play, so the deal is void.</div>';
+      } else {
+        ex.innerHTML = '<div style="font-size:13px;font-weight:800;color:#F4B429;margin-bottom:8px">Trump chosen by ' + esc(v.bidder) + '</div><div style="display:flex;justify-content:center">' + cardBox(v.trumpId) + '</div>'
+          + '<div style="font-size:13px;color:#E5E9FF;margin-top:10px;line-height:1.7">' + v.opp.map(n => esc(n) + ': <b>0 ' + v.suit + '</b>').join(' &nbsp; ') + '</div>'
+          + '<div style="font-size:12px;color:#9FB0E8;margin-top:6px">The opponent team holds no trump, so the deal is void.</div>';
+      }
+      if (bar) bar.after(ex);
+      try { document.getElementById('r88Why') && document.getElementById('r88Why').remove(); } catch (e) {}
+      const tabBtn = document.getElementById('tabTrickLog'); if (tabBtn) tabBtn.textContent = 'Trick Log (0/6)';
+      const logPanel = document.getElementById('trickLogTabPanel'); if (logPanel) logPanel.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:24px 10px;">No tricks were played in this round.</div>';
+      const reviewLabel = document.getElementById('reviewingStatusLabel'); if (reviewLabel) reviewLabel.innerHTML = '🔁 Dealing again<br />soon...';
+      const fa = document.getElementById('verdictFooterActions');
+      if (fa) {
+        fa.innerHTML = '<button class="ready-pill-btn" id="readyCountdownBtn" type="button">Next deal (10s)</button><button class="play-next-link" id="playNextRoundBtn" type="button" style="' + (isHost ? '' : 'display:none') + '">Deal again →</button>';
+        const pn = document.getElementById('playNextRoundBtn'); if (pn) pn.addEventListener('click', () => { if (isHost) r88VoidGo(); });
+      }
+      const key = JSON.stringify(v);
+      if (window.__voidKey !== key) {
+        window.__voidKey = key; clearInterval(window.__voidIv);
+        let left = 10;
+        window.__voidIv = setInterval(() => {
+          const act = document.getElementById('screen-verdict') && document.getElementById('screen-verdict').classList.contains('active');
+          if (!act || !(state.roundVerdict && state.roundVerdict.void)) { clearInterval(window.__voidIv); return; }
+          left -= 1;
+          const b = document.getElementById('readyCountdownBtn');
+          if (left <= 0) { if (isHost) r88VoidGo(); else clearInterval(window.__voidIv); }
+          else if (b) b.textContent = 'Next deal (' + left + 's)';
+        }, 1000);
+      }
+      updateTopScoreBars();
+      renderSixPlayerStrip('verdictSixStrip');
+      try { activateVerdictSubTab('verdict'); } catch (e) {}
+      showScreen('verdict');
       if (online.enabled && online.isHost) broadcastLobbyAndState();
     }
 
@@ -4496,6 +4591,19 @@
     }
 
     function beginTrickPhase() {
+      if (!state.courtMode && state.trumpSuit && state.trumpCard && state.highestBidderIdx !== null && seatsData[state.highestBidderIdx]) {
+        const bt = seatsData[state.highestBidderIdx].team, ts = state.trumpSuit;
+        let oppCount = 0, oppSeats = 0;
+        for (let i = 0; i < 6; i++) {
+          if (seatsData[i] && seatsData[i].team !== bt && state.hands[i]) { oppSeats++; oppCount += state.hands[i].filter(c => c.suit === ts).length; }
+        }
+        if (oppSeats === 3 && oppCount === 0) {
+          state.awaitingTrumpSelection = false;
+          r88ShowVoid({ kind: 'trump', suit: ts, bidder: (seatsData[state.highestBidderIdx] && seatsData[state.highestBidderIdx].name) || 'The bidder', trumpId: state.trumpCard.id,
+            opp: [0, 1, 2, 3, 4, 5].filter(i => seatsData[i] && seatsData[i].team !== bt).map(i => seatsData[i].name) });
+          return;
+        }
+      }
       state.awaitingTrumpSelection = false;
       state.trickNum = 1;
       state.leadSuit = null;
@@ -4523,7 +4631,7 @@
       if (state.courtMode) {
         box.innerHTML = `
           <div class="trump-label">COURT MODE</div>
-          <div style="width:54px;height:72px;border-radius:7px;background:#2A184C;color:#E9D5FF;border:1px solid #A855F7;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;">1v3</div>
+          <div style="width:54px;height:72px;border-radius:7px;background:var(--n2a184c,#2A184C);color:#E9D5FF;border:1px solid #A855F7;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;">1v3</div>
           <div class="trump-opened-by">No Trump Set</div>
         `;
         return;
@@ -4532,7 +4640,7 @@
       if (!state.trumpCard && !state.trumpSet) {
         box.innerHTML = `
           <div class="trump-label">TRUMP</div>
-          <div style="width:54px;height:72px;border-radius:7px;background:#1A2456;color:#FACC4D;border:1.5px solid #F4B429;display:flex;align-items:center;justify-content:center;font-size:20px;">♛</div>
+          <div style="width:54px;height:72px;border-radius:7px;background:var(--n1a2456,#1A2456);color:#FACC4D;border:1.5px solid #F4B429;display:flex;align-items:center;justify-content:center;font-size:20px;">♛</div>
           <div class="trump-opened-by">Hidden Until Opened</div>
         `;
         return;
@@ -4542,7 +4650,7 @@
         const humanCanAsk = canSeatAskOpenTrump(getLocalSeatIdx());
         box.innerHTML = `
           <div class="trump-label">Trump: HIDDEN</div>
-          <div ${humanCanAsk ? 'class="trump-card-tap" onclick="triggerOpenTrumpForLocalSeat()" role="button" aria-label="Tap to open trump"' : ''} style="width:76px;height:92px;border-radius:8px;background:linear-gradient(135deg,#253373,#121A40);color:#FACC4D;border:1.5px solid #F4B429;display:flex;align-items:center;justify-content:center;font-size:28px;">♛</div>
+          <div ${humanCanAsk ? 'class="trump-card-tap" onclick="triggerOpenTrumpForLocalSeat()" role="button" aria-label="Tap to open trump"' : ''} style="width:76px;height:92px;border-radius:8px;background:linear-gradient(135deg,var(--n253373,#253373),var(--n121a40,#121A40));color:#FACC4D;border:1.5px solid #F4B429;display:flex;align-items:center;justify-content:center;font-size:28px;">♛</div>
           <div class="trump-opened-by">Hidden by ${seatsData[state.highestBidderIdx].name}</div>
           ${humanCanAsk ? `<button onclick="triggerOpenTrumpForLocalSeat()" style="margin-top:4px;background:var(--gold);color:#141B3D;border:none;border-radius:6px;padding:4px 6px;font-size:9.5px;font-weight:800;cursor:pointer;width:100%;">🔓 Ask Trump</button>` : ''}
         `;
@@ -4827,6 +4935,7 @@
     }
 
     function renderVerdictDetailsForSyncedState() {
+      if (state.roundVerdict && state.roundVerdict.void) { r88PaintVoid(); return; }
       const rawBidderIdx = state.highestBidderIdx !== null ? state.highestBidderIdx : 0;
       const bidderIdx = state.courtMode && state.courtCallerIdx !== null ? state.courtCallerIdx : rawBidderIdx;
       const bidderTeam = seatsData[bidderIdx]?.team || 1;
@@ -4897,6 +5006,7 @@
             const bidderRoleSuffix = seatsData[bidderIdx]?.role === 'Bot' ? ' (Bot)' : '';
             banner.querySelector('.defeat-sub').textContent =
               `${seatsData[bidderIdx]?.name || 'Player'}${bidderRoleSuffix} (${tn(bidderTeam)}) bid ${state.currentBid} pts`;
+            r88AddSuit(banner.querySelector('.defeat-sub'));
           }
         }
       }
@@ -4994,6 +5104,7 @@
     }
 
     function enterWaitingForNextState(isGameOver, opts = {}) {
+      if (state.roundVerdict && state.roundVerdict.void) return;
       waitingForPlayerConfirm = true;
       if (online.enabled && online.isHost) setTimeout(hostMaybePromptLateJoiners, 900);
       if (!opts.preserveReadySet) {
@@ -5224,6 +5335,7 @@
             const bidderRoleSuffix = seatsData[bidderIdx].role === 'Bot' ? ' (Bot)' : '';
             banner.querySelector('.defeat-sub').textContent =
               `${seatsData[bidderIdx].name}${bidderRoleSuffix} (${tn(bidderTeam)}) bid ${state.currentBid} pts`;
+            r88AddSuit(banner.querySelector('.defeat-sub'));
           }
         }
       }
@@ -7185,8 +7297,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       if (old) old.remove();
       const ov = document.createElement('div');
       ov.id = 'roomNoticeOverlay';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,8,24,0.72);';
-      ov.innerHTML = '<div role="alertdialog" aria-modal="true" style="max-width:320px;width:100%;background:linear-gradient(180deg,#1B2559 0%,#141C45 100%);border:1.5px solid var(--gold);border-radius:16px;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.55);">'
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(var(--c050818,5,8,24),0.72);';
+      ov.innerHTML = '<div role="alertdialog" aria-modal="true" style="max-width:320px;width:100%;background:linear-gradient(180deg,var(--n1b2559,#1B2559) 0%,var(--n141c45,#141C45) 100%);border:1.5px solid var(--gold);border-radius:16px;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.55);">'
         + '<div data-r="title" style="font-family:Cinzel,serif;font-weight:800;font-size:18px;color:var(--gold);margin-bottom:8px;"></div>'
         + '<div data-r="msg" style="font-size:14px;line-height:1.45;color:#E5E9FF;margin-bottom:16px;"></div>'
         + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn-navy-option" data-r="no" type="button">Stay</button><button class="btn-gold-primary" data-r="yes" type="button"></button></div></div>';
@@ -7403,8 +7515,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       joinPopupOpen = true;
       const ov = document.createElement('div');
       ov.id = 'joinPopupOverlay';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(5,8,24,0.72);';
-      ov.innerHTML = '<div role="dialog" aria-modal="true" style="position:relative;max-width:340px;width:100%;background:linear-gradient(180deg,#1B2559 0%,#141C45 100%);border:1.5px solid var(--gold);border-radius:16px;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.55);">'
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(var(--c050818,5,8,24),0.72);';
+      ov.innerHTML = '<div role="dialog" aria-modal="true" style="position:relative;max-width:340px;width:100%;background:linear-gradient(180deg,var(--n1b2559,#1B2559) 0%,var(--n141c45,#141C45) 100%);border:1.5px solid var(--gold);border-radius:16px;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.55);">'
         + '<button type="button" id="joinPopupBack" class="r88-ios-back" aria-label="Back" style="position:absolute;left:8px;top:6px;background:none;border:0;color:var(--gold);font-size:34px;line-height:1;padding:2px 10px;">&#8249;</button>'
         + '<div style="font-family:Cinzel,serif;font-weight:800;font-size:18px;color:var(--gold);margin-bottom:6px;">Join a Room</div>'
         + '<div style="font-size:12px;color:var(--muted);margin-bottom:4px;text-align:left;">Your name</div>'
@@ -7473,8 +7585,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       const code = (data && data.roomCode) || online.roomCode || '';
       const ov = document.createElement('div');
       ov.id = 'waitListOverlay';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:9980;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(5,8,24,0.86);';
-      ov.innerHTML = '<div role="dialog" aria-modal="true" style="max-width:340px;width:100%;background:linear-gradient(180deg,#1B2559 0%,#141C45 100%);border:1.5px solid var(--gold);border-radius:16px;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.55);">'
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9980;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(var(--c050818,5,8,24),0.86);';
+      ov.innerHTML = '<div role="dialog" aria-modal="true" style="max-width:340px;width:100%;background:linear-gradient(180deg,var(--n1b2559,#1B2559) 0%,var(--n141c45,#141C45) 100%);border:1.5px solid var(--gold);border-radius:16px;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.55);">'
         + '<div style="font-size:34px;margin-bottom:6px;">⏳</div>'
         + '<div style="font-family:Cinzel,serif;font-weight:800;font-size:18px;color:var(--gold);margin-bottom:8px;">Match in progress</div>'
         + '<div data-r="msg" style="font-size:14px;line-height:1.45;color:#E5E9FF;margin-bottom:14px;"></div>'
@@ -7557,10 +7669,10 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       const h = lateJoinHumansByTeam();
       const ov = document.createElement('div');
       ov.id = 'lateJoinOverlay';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,8,24,0.74);';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(var(--c050818,5,8,24),0.74);';
       const card = document.createElement('div');
       card.setAttribute('role', 'dialog');
-      card.style.cssText = 'max-width:350px;width:100%;background:linear-gradient(180deg,#1B2559,#141C45);border:1.5px solid var(--gold);border-radius:16px;padding:18px 16px 14px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.55);';
+      card.style.cssText = 'max-width:350px;width:100%;background:linear-gradient(180deg,var(--n1b2559,#1B2559),var(--n141c45,#141C45));border:1.5px solid var(--gold);border-radius:16px;padding:18px 16px 14px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.55);';
       const title = document.createElement('div');
       title.style.cssText = "font-family:Cinzel,serif;font-weight:800;font-size:17px;color:var(--gold);margin-bottom:4px;";
       title.textContent = `${entry.name} wants to join`;
@@ -8049,7 +8161,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
             }
 
             // round / game finished
-            if (!p.roundOver && cur.roundOver && state.roundVerdict) {
+            if (!p.roundOver && cur.roundOver && state.roundVerdict && !state.roundVerdict.void) {
               const r = roundResult();
               if (r.over) {
                 playSound(r.gameWon ? 'game_win' : 'game_lose'); haptic(r.gameWon ? 'gameWin' : 'gameLose');
@@ -8110,8 +8222,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         if (!inp) return;
         const ov = document.createElement('div');
         ov.id = 'nameWelcomeOverlay';
-        ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,8,24,0.78);';
-        ov.innerHTML = '<div role="dialog" aria-modal="true" style="max-width:320px;width:100%;background:linear-gradient(180deg,#1B2559 0%,#141C45 100%);border:1.5px solid var(--gold);border-radius:18px;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.6);">'
+        ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(var(--c050818,5,8,24),0.78);';
+        ov.innerHTML = '<div role="dialog" aria-modal="true" style="max-width:320px;width:100%;background:linear-gradient(180deg,var(--n1b2559,#1B2559) 0%,var(--n141c45,#141C45) 100%);border:1.5px solid var(--gold);border-radius:18px;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.6);">'
           + '<div style="font-family:Cinzel,serif;font-weight:800;font-size:19px;color:var(--gold);margin-bottom:6px;">Welcome to Royal 88</div>'
           + '<div style="font-size:14px;color:#E5E9FF;margin-bottom:12px;">What should we call you?</div>'
           + '<input id="nameWelcomeInput" class="name-input" type="text" maxlength="16" placeholder="Your name" style="width:100%;box-sizing:border-box;margin-bottom:6px;" />'
@@ -8237,7 +8349,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     'body.r88-vchat .verdict-actions{margin-right:112px !important}' +
     '#r88Chat{position:fixed;z-index:850;left:12px;right:10px;height:0;display:none;pointer-events:none}' +
     '#r88Chat .cmsgs{position:absolute;left:0;right:54px;bottom:0;display:flex;flex-direction:column;gap:5px}' +
-    '#r88Chat .cline{background:rgba(27,37,89,.97);border:1px solid rgba(244,180,41,.5);border-radius:10px;padding:0 10px;height:32px;display:flex;align-items:center;gap:7px;font-size:13px;color:#E5E9FF;white-space:nowrap;overflow:hidden}' +
+    '#r88Chat .cline{background:rgba(var(--c1b2559,27,37,89),.97);border:1px solid rgba(244,180,41,.5);border-radius:10px;padding:0 10px;height:32px;display:flex;align-items:center;gap:7px;font-size:13px;color:#E5E9FF;white-space:nowrap;overflow:hidden}' +
     '#r88Chat .cline.new{animation:r88cin .18s ease-out}' +
     '#r88Chat .cline b{flex:none;font-weight:800}' +
     '#r88Chat .cline span{overflow:hidden;text-overflow:ellipsis}' +
@@ -8247,38 +8359,38 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     '#r88Chat.row .cbtns{flex-direction:row;left:0;right:auto;top:15px;bottom:auto;gap:8px}' +
     '#r88Chat.row .cmsgs{left:100px;right:0;top:0;bottom:auto}' +
     '#r88Chat.compact .cmsgs{top:42px;bottom:auto;right:0}' +
-    '#r88Chat .cbtn{position:relative;width:42px;height:42px;border-radius:50%;background:#1B2559;border:1.5px solid rgba(159,176,232,.45);font-size:19px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:auto;padding:0;-webkit-tap-highlight-color:transparent}' +
+    '#r88Chat .cbtn{position:relative;width:42px;height:42px;border-radius:50%;background:var(--n1b2559,#1B2559);border:1.5px solid rgba(159,176,232,.45);font-size:19px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:auto;padding:0;-webkit-tap-highlight-color:transparent}' +
     '#r88Chat.compact .cbtn{width:36px;height:36px;font-size:17px}' +
-    '#r88Chat .cbtn .bd{position:absolute;right:-4px;top:-5px;min-width:18px;height:18px;border-radius:9px;background:#EF4444;color:#fff;font-size:10.5px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px;border:1.5px solid #141C45}' +
-    '.r88sheet{position:fixed;inset:0;z-index:1200;display:none;background:rgba(5,8,25,.55)}' +
-    '.r88sheet .box{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:#141C45;border-top:2px solid #F4B429;border-radius:18px 18px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));color:#E5E9FF}' +
+    '#r88Chat .cbtn .bd{position:absolute;right:-4px;top:-5px;min-width:18px;height:18px;border-radius:9px;background:#EF4444;color:#fff;font-size:10.5px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px;border:1.5px solid var(--n141c45,#141C45)}' +
+    '.r88sheet{position:fixed;inset:0;z-index:1200;display:none;background:rgba(var(--c050819,5,8,25),.55)}' +
+    '.r88sheet .box{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--n141c45,#141C45);border-top:2px solid #F4B429;border-radius:18px 18px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));color:#E5E9FF}' +
     '.r88sheet .hd{display:flex;align-items:center;justify-content:space-between;font-weight:800;color:#F4B429;font-size:16px;margin-bottom:8px}' +
     '.r88sheet .hd button{background:none;border:0;color:#9FB0E8;font-size:22px;padding:0 4px}' +
     '.r88sheet .turn{cursor:pointer;display:none;background:#F4B429;color:#141B3D;font-weight:800;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:14px;text-align:center}' +
     '#r88Sheet .list{height:150px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding:2px;overscroll-behavior:contain}' +
-    '#r88Sheet .row{flex:none;background:#1B2559;border-radius:10px;padding:7px 10px;font-size:14px;line-height:1.3;word-break:break-word}' +
+    '#r88Sheet .row{flex:none;background:var(--n1b2559,#1B2559);border-radius:10px;padding:7px 10px;font-size:14px;line-height:1.3;word-break:break-word}' +
     '#r88Sheet .row b{font-weight:800}' +
     '#r88Sheet .empty{color:#9FB0E8;font-size:13px;text-align:center;padding:18px 0}' +
     '#r88Sheet .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}' +
-    '#r88Sheet .chips button{background:#232E66;border:1px solid rgba(159,176,232,.35);color:#E5E9FF;border-radius:999px;padding:6px 11px;font-size:13px}' +
+    '#r88Sheet .chips button{background:var(--n232e66,#232E66);border:1px solid rgba(159,176,232,.35);color:#E5E9FF;border-radius:999px;padding:6px 11px;font-size:13px}' +
     '#r88Sheet .inp{display:flex;gap:8px}' +
-    '#r88Sheet .inp input{flex:1;min-width:0;background:#0E1438;border:1px solid rgba(159,176,232,.4);color:#fff;border-radius:10px;padding:10px;font-size:16px}' +
+    '#r88Sheet .inp input{flex:1;min-width:0;background:var(--n0e1438,#0E1438);border:1px solid rgba(159,176,232,.4);color:#fff;border-radius:10px;padding:10px;font-size:16px}' +
     '#r88Sheet .inp button{background:linear-gradient(180deg,#F8C54B,#E5A31C);border:0;color:#141B3D;font-weight:800;border-radius:10px;padding:0 16px;font-size:15px}' +
     '#r88Voice .soon{display:inline-block;background:#EF4444;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:7px;letter-spacing:.06em;margin-left:8px;vertical-align:middle}' +
     '#r88Voice .vbtn{width:100%;background:linear-gradient(180deg,#F8C54B,#E5A31C);border:0;color:#141B3D;font-weight:800;border-radius:12px;padding:12px;font-size:15px;margin:6px 0 10px}' +
     '#r88Voice .opt{display:flex;gap:8px;margin-bottom:10px}' +
-    '#r88Voice .opt button{flex:1;background:#232E66;border:1px solid rgba(159,176,232,.35);color:#E5E9FF;border-radius:10px;padding:9px 4px;font-size:13px}' +
+    '#r88Voice .opt button{flex:1;background:var(--n232e66,#232E66);border:1px solid rgba(159,176,232,.35);color:#E5E9FF;border-radius:10px;padding:9px 4px;font-size:13px}' +
     '#r88Voice .opt button.on{border-color:#F4B429;color:#F4B429;font-weight:800}' +
-    '#r88Voice .pl{display:flex;align-items:center;gap:8px;background:#1B2559;border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:14px}' +
+    '#r88Voice .pl{display:flex;align-items:center;gap:8px;background:var(--n1b2559,#1B2559);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:14px}' +
     '#r88Voice .pl span.n{flex:1}' +
-    '#r88Voice .pl button{background:#232E66;border:1px solid rgba(159,176,232,.35);color:#E5E9FF;border-radius:8px;padding:4px 10px;font-size:12px}' +
+    '#r88Voice .pl button{background:var(--n232e66,#232E66);border:1px solid rgba(159,176,232,.35);color:#E5E9FF;border-radius:8px;padding:4px 10px;font-size:12px}' +
     '#r88Voice .lg{font-size:12px;color:#9FB0E8;margin-top:8px;line-height:1.5}' +
     '#r88Voice .vrow{display:flex;gap:8px;margin:0 0 8px}' +
     '#r88Voice .vfix{flex:1;background:transparent;border:1px dashed rgba(159,176,232,.5);color:#9FB0E8;font-weight:700;border-radius:12px;padding:8px;font-size:13px}' +
     '#r88Voice .vst{font-size:13px;color:#9FB0E8;margin:2px 0 8px}' +
     '#r88Voice .vbtn.leave{background:#7f1d1d;color:#fff}' +
     '#r88Voice .vbtn:disabled{opacity:.6}' +
-    '#r88Voice .vmute{flex:1;background:#232E66;border:1px solid rgba(159,176,232,.35);color:#E5E9FF;font-weight:800;border-radius:12px;padding:8px;font-size:13px}' +
+    '#r88Voice .vmute{flex:1;background:var(--n232e66,#232E66);border:1px solid rgba(159,176,232,.35);color:#E5E9FF;font-weight:800;border-radius:12px;padding:8px;font-size:13px}' +
     '#r88Voice .vmute.on{background:#7f1d1d;border-color:#ef4444}' +
     '#r88Voice .pl{flex-wrap:wrap}' +
     '#r88Voice .pl .vs{flex:1 0 100%;display:flex;align-items:center;gap:8px;font-size:12px;color:#9FB0E8}' +
@@ -8288,10 +8400,10 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     '#r88Big{position:fixed;left:0;right:0;top:34%;z-index:900;display:flex;justify-content:center;gap:14px;pointer-events:none}' +
     '#r88Big .e{display:flex;flex-direction:column;align-items:center;animation:r88pop 2s ease-out forwards}' +
     '#r88Big .e span{font-size:84px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}' +
-    '#r88Big .e b{font-size:12px;background:rgba(27,37,89,.92);border-radius:8px;padding:2px 8px;margin-top:4px}' +
+    '#r88Big .e b{font-size:12px;background:rgba(var(--c1b2559,27,37,89),.92);border-radius:8px;padding:2px 8px;margin-top:4px}' +
     '@keyframes r88pop{0%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(1.2)}22%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-30px) scale(1)}}' +
-    '#r88Trump{position:fixed;inset:0;z-index:1150;display:none;background:rgba(5,8,25,.78);align-items:center;justify-content:center}' +
-    '#r88Trump .box{width:min(320px,86vw);background:#1B2559;border:2px solid #F4B429;border-radius:18px;padding:18px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6);color:#E5E9FF}' +
+    '#r88Trump{position:fixed;inset:0;z-index:1150;display:none;background:rgba(var(--c050819,5,8,25),.78);align-items:center;justify-content:center}' +
+    '#r88Trump .box{width:min(320px,86vw);background:var(--n1b2559,#1B2559);border:2px solid #F4B429;border-radius:18px;padding:18px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6);color:#E5E9FF}' +
     '#r88Trump .t1{font-size:21px;font-weight:800;color:#F4B429;margin:4px 0}' +
     '#r88Trump button{margin-top:14px;background:linear-gradient(180deg,#F8C54B,#E5A31C);border:0;color:#141B3D;font-weight:800;border-radius:12px;padding:11px 26px;font-size:15px}';
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -8597,7 +8709,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       box.style.display = 'block';
       var H = window.innerHeight, compact = false, top = '', bottom = '', rowMode = false;
       if (gap) {
-        var r = gap.getBoundingClientRect(); top = Math.round(Math.max(4, r.top)) + 'px'; rowMode = true;
+        var r = gap.getBoundingClientRect(); if (r.height === 0 && r.width === 0) return; top = Math.round(Math.max(4, r.top)) + 'px'; rowMode = true;
       } else if (scr === 'screen-verdict' && document.getElementById('verdictLeaveBtn')) {
         var lb = document.getElementById('verdictLeaveBtn').getBoundingClientRect();
         compact = true; top = Math.round(Math.max(2, lb.top + lb.height / 2 - 18)) + 'px';
@@ -8609,6 +8721,13 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         if (pr && pr.height > 0) { compact = true; top = Math.max(2, pr.top + pr.height / 2 - 18) + 'px'; }
         else { bottom = '84px'; }
       }
+      var pkey = scr + '|' + top + '|' + bottom + '|' + compact + '|' + rowMode;
+      if (place._k && pkey !== place._k && place._k.split('|')[0] === scr) {
+        // same page but a new spot: only move once it has stayed there for a moment (no flicker while a box opens)
+        if (place._c !== pkey) { place._c = pkey; place._t = Date.now(); return; }
+        if (Date.now() - place._t < 220) return;
+      }
+      place._c = null; place._k = pkey;
       if (box.classList.contains('compact') !== compact) box.classList.toggle('compact', compact);
       if (box.classList.contains('row') !== rowMode) box.classList.toggle('row', rowMode);
       box.style.top = top || 'auto'; box.style.bottom = bottom || 'auto';
@@ -8759,7 +8878,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     // ----- "Your turn" small popup over Friends Record / Settings -----
     var bar = document.createElement('div'); bar.id = 'r88TurnBanner';
     bar.style.cssText = 'position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:1400;display:none;width:min(260px,76vw);box-sizing:border-box;padding:16px 16px 14px;border-radius:18px;background:linear-gradient(180deg,#F8C242,#E5A217);color:#151C3F;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.25);cursor:pointer;font-family:inherit';
-    bar.innerHTML = '<div style="font-size:12px;font-weight:800;letter-spacing:.5px">🔔 IT IS YOUR TURN</div><div style="margin-top:9px;padding:9px;border-radius:12px;background:#151C3F;color:#F4B429;font-size:15px;font-weight:800">Close and play</div>';
+    bar.innerHTML = '<div style="font-size:12px;font-weight:800;letter-spacing:.5px">🔔 IT IS YOUR TURN</div><div style="margin-top:9px;padding:9px;border-radius:12px;background:var(--n151c3f,#151C3F);color:#F4B429;font-size:15px;font-weight:800">Close and play</div>';
     document.body.appendChild(bar);
     function myTurnNow() {
       try {
@@ -8796,7 +8915,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
   // FRIENDS RECORD: wins and history for every friend, kept in Firebase so everybody sees the same list.
   var ROOT = 'r88v1/records/games';
   var css = '' +
-  '#r88RecOv{position:fixed;inset:0;z-index:1300;display:none;background:linear-gradient(180deg,#1B2559 0%,#141C45 100%);color:#E5E9FF;overflow-y:auto;-webkit-overflow-scrolling:touch}' +
+  '#r88RecOv{position:fixed;inset:0;z-index:1300;display:none;background:linear-gradient(180deg,var(--n1b2559,#1B2559) 0%,var(--n141c45,#141C45) 100%);color:#E5E9FF;overflow-y:auto;-webkit-overflow-scrolling:touch}' +
   '#r88RecOv .wrap{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}' +
   '#r88RecOv .hd{display:flex;align-items:center;gap:6px;margin-bottom:4px}' +
   '#r88RecOv .hd .bk{background:none;border:0;color:#F4B429;font-size:32px;line-height:1;padding:0 8px 0 0}' +
@@ -8804,22 +8923,22 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
   '#r88RecOv .sub{font-size:12px;color:#9FB0E8;margin:0 0 12px 2px}' +
   '#r88RecOv .rtabs{display:flex;gap:8px;margin:0 0 10px}#r88RecOv .rtabs button{flex:1;padding:9px;border-radius:12px;border:1px solid #8a6d2b;background:transparent;color:#cbd5ff;font-weight:700;font-size:14px}#r88RecOv .rtabs button.on{background:#F4B429;color:#111;font-weight:800}#r88RecOv .tdy{border:1px solid #8a6d2b;border-radius:14px;padding:10px 14px;margin-bottom:10px;background:rgba(244,180,41,.08);color:#e8ecff;font-size:14px;line-height:1.55}' +
   '#r88RecOv .th{display:flex;font-size:10.5px;color:#9FB0E8;padding:0 10px 4px}' +
-  '#r88RecOv .row{display:flex;align-items:center;gap:8px;background:#182254;border:1px solid rgba(244,180,41,.3);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}' +
+  '#r88RecOv .row{display:flex;align-items:center;gap:8px;background:var(--n182254,#182254);border:1px solid rgba(244,180,41,.3);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}' +
   '#r88RecOv .rk{width:20px;font-weight:800;color:#F4B429;font-size:15px}' +
   '#r88RecOv .nm{flex:1;font-weight:800;color:#FAF8F3;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
   '#r88RecOv .nb{text-align:center;width:42px}#r88RecOv .nb b{display:block;font-size:16px;color:#E5E9FF}#r88RecOv .nb b.w{color:#F4B429}#r88RecOv .nb span{font-size:9.5px;color:#9FB0E8}' +
   '#r88RecOv .l5{width:100px;text-align:right;white-space:nowrap}' +
   '#r88RecOv .chip{display:inline-block;width:17px;height:17px;border-radius:5px;margin-left:3px;text-align:center;font-size:10px;font-weight:800;line-height:17px;color:#fff}' +
   '#r88RecOv .chip.W{background:#15803d}#r88RecOv .chip.L{background:#b91c1c}' +
-  '#r88RecOv .sum{display:flex;gap:8px;margin:6px 0 14px}#r88RecOv .sum div{flex:1;background:#182254;border-radius:12px;padding:10px;text-align:center}' +
+  '#r88RecOv .sum{display:flex;gap:8px;margin:6px 0 14px}#r88RecOv .sum div{flex:1;background:var(--n182254,#182254);border-radius:12px;padding:10px;text-align:center}' +
   '#r88RecOv .sum b{display:block;font-size:22px}#r88RecOv .sum span{font-size:11px;color:#9FB0E8}' +
-  '#r88RecOv .gm{display:flex;align-items:center;gap:10px;background:#182254;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px;margin-bottom:8px}' +
+  '#r88RecOv .gm{display:flex;align-items:center;gap:10px;background:var(--n182254,#182254);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px;margin-bottom:8px}' +
   '#r88RecOv .gm .chip{width:26px;height:26px;line-height:26px;font-size:13px;border-radius:7px;margin:0}' +
   '#r88RecOv .gm b{display:block;font-size:13px;color:#FAF8F3}#r88RecOv .gm small{font-size:11px;color:#9FB0E8}' +
   '#r88RecOv .msg{text-align:center;color:#9FB0E8;font-size:13px;padding:30px 10px;line-height:1.5}' +
   '#r88RecOv .sp{flex:1}' +
   '#r88RecOv .btn{width:100%;padding:11px;border-radius:12px;background:transparent;border:1.5px solid rgba(244,180,41,.45);color:#E5E9FF;font-weight:800;font-size:14px;margin-top:8px}' +
-  '#r88RecOv .btn.gold{border-color:#F4B429;background:linear-gradient(180deg,#F8C242,#E5A217);color:#151C3F}#r88RecOv .best{background:#182254;border:1px solid rgba(244,180,41,.5);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:13px}#r88RecOv .best b{color:#F4B429}' +
+  '#r88RecOv .btn.gold{border-color:#F4B429;background:linear-gradient(180deg,#F8C242,#E5A217);color:#151C3F}#r88RecOv .best{background:var(--n182254,#182254);border:1px solid rgba(244,180,41,.5);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:13px}#r88RecOv .best b{color:#F4B429}' +
   '#r88RecOv .btn.red{border-color:rgba(248,113,113,.6);color:#FCA5A5}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var ov = document.createElement('div'); ov.id = 'r88RecOv'; document.body.appendChild(ov);
@@ -8954,7 +9073,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       h += '<div class="sp"></div>';
       if (Array.isArray(data) && data.length) h += '<button class="btn gold" id="rcShare" type="button">📤 Share Friends Record</button>';
       var hn = hideNote();
-      if (hn) h += '<div class="msg" style="padding:4px">Some games are hidden on this phone (cleared ' + hn.replace('since ', '') + ')</div><button class="btn" id="rcUnclear" type="button">Show everything again</button>';
+      if (hn) h += '<div class="msg" data-hn="1" style="padding:2px 4px 6px">Some games are hidden on this phone (cleared ' + hn.replace('since ', '') + ')</div><button class="btn" id="rcUnclear" type="button">Show everything again</button>';
       if (Array.isArray(data) && data.length) h += '<button class="btn" id="rcClear" type="button">🧹 ' + (tab === 'today' ? 'Clear today' : 'Clear all') + ' on this phone</button>';
       if (wipeOpen) { h += '<button class="btn red" id="rcWipe" type="button">' + (tab === 'today' ? 'Wipe today for everybody' : 'Wipe ALL for everybody') + '</button>'; if (localStorage.getItem('r88_rec_backup')) h += '<button class="btn" id="rcUndoWipe" type="button">Undo last wipe</button>'; }
       h += '<button class="btn" id="rcBack2" type="button">Back</button>';
@@ -8996,6 +9115,17 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       } catch (e) {}
       shareText(t);
     };
+    (function () {
+      function row(list, before) { list = list.filter(Boolean); if (!list.length) return; var d = document.createElement('div'); d.className = 'rrow'; before.parentNode.insertBefore(d, before); list.forEach(function (x) { d.appendChild(x); }); }
+      var q = function (id) { return ov.querySelector('#' + id); };
+      var sh = q('rcShare'), bk = q('rcBack2'), cl = q('rcClear'), un = q('rcUnclear'), wp = q('rcWipe'), uw = q('rcUndoWipe');
+      if (cl) cl.textContent = '\uD83E\uDDF9 ' + (tab === 'today' ? 'Clear today' : 'Clear all');
+      if (un) un.textContent = '\uD83D\uDC41 Show hidden';
+      if (sh) sh.textContent = view === 'list' ? '\uD83D\uDCE4 Share' : '\uD83D\uDCE4 Share';
+      var note = ov.querySelector('.msg[data-hn]'); var tb = ov.querySelector('.rtabs'); if (note && tb) tb.parentNode.insertBefore(note, tb.nextSibling);
+      var anchor = sh || bk;
+      if (anchor) { row([cl, un], anchor); row([wp, uw], anchor); row([sh, bk], anchor); }
+    })();
     var tt = ov.querySelector('.tt'); if (tt && view === 'list') tt.onclick = function () { var n = Date.now(); ttTaps = (n - ttTime < 1500) ? ttTaps + 1 : 1; ttTime = n; if (ttTaps >= 7) { ttTaps = 0; wipeOpen = !wipeOpen; draw(); } };
     var cl = ov.querySelector('#rcClear'); if (cl) cl.onclick = function () { showConfirm(tab === 'today' ? 'Clear today on this phone?' : 'Clear all on this phone?', (tab === 'today' ? 'Today\'s games will be hidden on this phone, in Today and in All time. Older days stay.' : 'All games will be hidden on this phone.') + ' Nothing is deleted. Friends still see everything.', 'Clear', function () { addHide(tab === 'today' ? dayStart() : 0); draw(); }); };
     var uc = ov.querySelector('#rcUnclear'); if (uc) uc.onclick = function () { clearHide(); draw(); };
@@ -9105,13 +9235,13 @@ body[data-myteam="2"] .score-vs-grid>:nth-child(3){order:1}
 #r88Edge{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 0 3px rgba(244,180,41,.95),inset 0 0 46px 11px rgba(244,180,41,.6)}
 body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
 @keyframes r88pulse{0%,100%{opacity:.7}50%{opacity:1}}
-#r88NudgeBox{position:fixed;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:rgba(14,20,52,.97);border:2px solid #F4B429;border-radius:16px;box-shadow:0 0 22px 4px rgba(244,180,41,.35);color:#fff;font-family:inherit;cursor:pointer}
+#r88NudgeBox{position:fixed;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:rgba(var(--c0e1434,14,20,52),.97);border:2px solid #F4B429;border-radius:16px;box-shadow:0 0 22px 4px rgba(244,180,41,.35);color:#fff;font-family:inherit;cursor:pointer}
 #r88NudgeBox b{font-size:30px;color:#F4B429;letter-spacing:.5px}
 #r88NudgeBox span{font-size:14px;color:#C9CFEE;margin-top:6px}
 /* game over */
 #r88Go{position:fixed;inset:0;z-index:3000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;color:#fff;overflow:hidden;font-family:inherit}
-#r88Go.win{background:radial-gradient(circle at 50% 28%,#2a2f6b,#0B1030 70%)}
-#r88Go.lose{background:radial-gradient(circle at 50% 28%,#3a1420,#0B1030 70%)}
+#r88Go.win{background:radial-gradient(circle at 50% 28%,var(--n2a2f6b,#2a2f6b),var(--n0b1030,#0B1030) 70%)}
+#r88Go.lose{background:radial-gradient(circle at 50% 28%,#3a1420,var(--n0b1030,#0B1030) 70%)}
 #r88Go .ic{font-size:78px;line-height:1}
 #r88Go.win .ic{filter:drop-shadow(0 0 22px #F4B429)}
 #r88Go.lose .ic{filter:grayscale(.7)}
@@ -9124,7 +9254,7 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
 #r88Go .bx .b{font:700 16px sans-serif;margin-top:6px}
 #r88Go .bx .c{font-size:13px;color:#9AA3D0;margin-top:6px}
 #r88Go .bt{margin-top:18px;width:100%;max-width:310px;display:flex;flex-direction:column;gap:9px}
-#r88Go button{font:700 15px sans-serif;padding:13px;border-radius:13px;border:1.5px solid #3A4478;background:rgba(10,14,40,.7);color:#fff;cursor:pointer}
+#r88Go button{font:700 15px sans-serif;padding:13px;border-radius:13px;border:1.5px solid var(--n3a4478,#3A4478);background:rgba(var(--c0a0e28,10,14,40),.7);color:#fff;cursor:pointer}
 #r88Go button.g{background:#F4B429;border-color:#F4B429;color:#141B3D;font-weight:800}
 #r88Go button.o{border-color:#F4B429;color:#F4B429}
 #r88Go button:disabled{opacity:.5}
@@ -9143,7 +9273,7 @@ body.r88-myturn #r88Edge{opacity:1;animation:r88pulse 1.7s ease-in-out infinite}
 body[data-cardsize="small"] .hand-cards-row{zoom:.82}
 body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
 /* Why box (one line, opens on tap) */
-#r88Why{margin:8px 0;background:#182254;border:1.5px solid #4ADE80;border-radius:12px;padding:9px 12px;color:#E5E9FF;font-size:13.5px}
+#r88Why{margin:8px 0;background:var(--n182254,#182254);border:1.5px solid #4ADE80;border-radius:12px;padding:9px 12px;color:#E5E9FF;font-size:13.5px}
 #r88Why.lost{border-color:#F87171}
 #r88Why .wh{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#4ADE80;cursor:pointer}
 #r88Why.lost .wh{color:#FCA5A5}
@@ -9152,7 +9282,7 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
 #r88Why .wl{margin:3px 0}
 #r88Why .wf{font-size:11px;color:#9FB0E8;margin-top:6px}
 /* New teams box */
-#r88TeamsBox{position:fixed;left:18px;right:18px;top:30%;z-index:9000;background:linear-gradient(180deg,#1B2559,#141C45);border:2px solid #F4B429;border-radius:18px;padding:16px 16px 12px;color:#E5E9FF;box-shadow:0 10px 40px rgba(0,0,0,.6);text-align:center}
+#r88TeamsBox{position:fixed;left:18px;right:18px;top:30%;z-index:9000;background:linear-gradient(180deg,var(--n1b2559,#1B2559),var(--n141c45,#141C45));border:2px solid #F4B429;border-radius:18px;padding:16px 16px 12px;color:#E5E9FF;box-shadow:0 10px 40px rgba(0,0,0,.6);text-align:center}
 #r88TeamsBox .tt{font-size:20px;font-weight:800;color:#F4B429;font-family:Cinzel,serif;margin-bottom:10px}
 #r88TeamsBox .tm{background:rgba(96,165,250,.16);border:1.5px solid #60A5FA;border-radius:12px;padding:9px;margin-bottom:8px}
 #r88TeamsBox .to{background:rgba(244,114,182,.14);border:1.5px solid #F472B6;border-radius:12px;padding:9px}
@@ -9165,13 +9295,15 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
 
 .home-screen .crest-wrap{zoom:1.12}
 
-#r88VoicePop{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(5,8,25,.55);padding:20px}
-#r88VoicePop .vp{width:100%;max-width:340px;background:#141C4A;border:1.5px solid #F4B429;border-radius:18px;padding:16px 18px;box-shadow:0 12px 36px rgba(0,0,0,.6);color:#fff;text-align:center}
+#r88VoicePop{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(var(--c050819,5,8,25),.55);padding:20px}
+#r88VoicePop .vp{width:100%;max-width:340px;background:var(--n141c4a,#141C4A);border:1.5px solid #F4B429;border-radius:18px;padding:16px 18px;box-shadow:0 12px 36px rgba(0,0,0,.6);color:#fff;text-align:center}
 #r88VoicePop .t{font-weight:800;font-size:18px;color:#F4B429}
 #r88VoicePop .s{font-size:13.5px;color:#cbd5ff;margin:6px 0 14px;line-height:1.4}
 #r88VoicePop .b{display:flex;gap:10px}
 #r88VoicePop button{flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:15px;border:1px solid #8a6d2b;background:transparent;color:#cbd5ff}
 #r88VoicePop button.y{background:#F4B429;color:#111;border-color:#F4B429}
+
+#r88RecOv .rrow{display:flex;gap:8px}#r88RecOv .rrow .btn{flex:1;min-width:0;margin-top:8px;padding:10px 6px;font-size:13.5px}
 
 </style>
 <script id="r88-dec21">
@@ -9449,7 +9581,7 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
     return esc(s);
   }
   function build() {
-    var v = state.roundVerdict; if (!v || !state.roundOver) return null;
+    var v = state.roundVerdict; if (!v || v.void || !state.roundOver) return null;
     var logs = state.trickLogs || []; if (!logs.length) return null;
     var me = getLocalSeatIdx(); var myTeam = (seatsData[me] && seatsData[me].team) || 1;
     var rawB = state.highestBidderIdx !== null && state.highestBidderIdx !== undefined ? state.highestBidderIdx : 0;
@@ -9592,6 +9724,221 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
   setInterval(function () { spacer(); popup(); }, 500);
 })();
 
+</script>
+<style id="r88-dec26d-css">
+body[data-r88theme="movie"]{--n17204d:#10141a;--c17204d:16,20,26;--n1f2a61:#151a21;--c1f2a61:21,26,33;--n121a40:#0d1115;--c121a40:13,17,21;--n223072:#181e26;--c223072:24,30,38;--n0d1330:#0a0c10;--c0d1330:10,12,16;--n1b2559:#13171e;--c1b2559:19,23,30;--n141c45:#0f1217;--c141c45:15,18,23;--n28367d:#1b212a;--c28367d:27,33,42;--n11183a:#0c0f13;--c11183a:12,15,19;--n101738:#0c0f12;--c101738:12,15,18;--n182250:#11151b;--c182250:17,21,27;--n151c3f:#0e1116;--c151c3f:14,17,22;--n3a4272:#1c232c;--c3a4272:28,35,44;--n141d47:#0f1217;--c141d47:15,18,23;--n1d2961:#151920;--c1d2961:21,25,32;--n0f1638:#0c0e12;--c0f1638:12,14,18;--n182254:#12161c;--c182254:18,22,28;--n11183d:#0d1014;--c11183d:13,16,20;--n101638:#0c0f12;--c101638:12,15,18;--n25316b:#181d25;--c25316b:24,29,37;--n253373:#191f27;--c253373:25,31,39;--n0c122d:#090c0f;--c0c122d:9,12,15;--n050818:#050607;--c050818:5,6,7;--n0f1636:#0b0e12;--c0f1636:11,14,18;--n0a0f26:#080a0c;--c0a0f26:8,10,12;--n0f1738:#0c0e12;--c0f1738:12,14,18;--n2a184c:#10141a;--c2a184c:16,20,26;--n1a2456:#12171d;--c1a2456:18,23,29;--n050819:#050608;--c050819:5,6,8;--n232e66:#161c23;--c232e66:22,28,35;--n0e1438:#0b0e12;--c0e1438:11,14,18;--n0e1434:#0b0d11;--c0e1434:11,13,17;--n2a2f6b:#181e26;--c2a2f6b:24,30,38;--n0b1030:#0a0c0f;--c0b1030:10,12,15;--n3a4478:#1d242e;--c3a4478:29,36,46;--n0a0e28:#080a0d;--c0a0e28:8,10,13;--n141c4a:#0f1318;--c141c4a:15,19,24;}
+body[data-r88theme="sunset"]{--n17204d:#361340;--c17204d:54,19,64;--n1f2a61:#441851;--c1f2a61:68,24,81;--n121a40:#2d1036;--c121a40:45,16,54;--n223072:#4e1b5d;--c223072:78,27,93;--n0d1330:#220c29;--c0d1330:34,12,41;--n1b2559:#3e164a;--c1b2559:62,22,74;--n141c45:#30113a;--c141c45:48,17,58;--n28367d:#571e68;--c28367d:87,30,104;--n11183a:#290e31;--c11183a:41,14,49;--n101738:#280e2f;--c101738:40,14,47;--n182250:#381343;--c182250:56,19,67;--n151c3f:#2e1037;--c151c3f:46,16,55;--n3a4272:#5a1f6c;--c3a4272:90,31,108;--n141d47:#31113b;--c141d47:49,17,59;--n1d2961:#431750;--c1d2961:67,23,80;--n0f1638:#270e2f;--c0f1638:39,14,47;--n182254:#3a1445;--c182254:58,20,69;--n11183d:#2b0f33;--c11183d:43,15,51;--n101638:#280e2f;--c101638:40,14,47;--n25316b:#4c1a5b;--c25316b:76,26,91;--n253373:#501c60;--c253373:80,28,96;--n0c122d:#200b26;--c0c122d:32,11,38;--n050818:#120615;--c050818:18,6,21;--n0f1636:#260d2e;--c0f1636:38,13,46;--n0a0f26:#1c0a21;--c0a0f26:28,10,33;--n0f1738:#270e2f;--c0f1738:39,14,47;--n2a184c:#361340;--c2a184c:54,19,64;--n1a2456:#3c1548;--c1a2456:60,21,72;--n050819:#120616;--c050819:18,6,22;--n232e66:#481957;--c232e66:72,25,87;--n0e1438:#270d2e;--c0e1438:39,13,46;--n0e1434:#250d2c;--c0e1434:37,13,44;--n2a2f6b:#4e1b5e;--c2a2f6b:78,27,94;--n0b1030:#210c28;--c0b1030:33,12,40;--n3a4478:#5d2070;--c3a4478:93,32,112;--n0a0e28:#1d0a22;--c0a0e28:29,10,34;--n141c4a:#33123d;--c141c4a:51,18,61;}
+body[data-r88theme="galaxy"]{--n17204d:#160c33;--c17204d:22,12,51;--n1f2a61:#1b0f40;--c1f2a61:27,15,64;--n121a40:#120a2a;--c121a40:18,10,42;--n223072:#20114a;--c223072:32,17,74;--n0d1330:#0e0720;--c0d1330:14,7,32;--n1b2559:#190e3a;--c1b2559:25,14,58;--n141c45:#130b2d;--c141c45:19,11,45;--n28367d:#231352;--c28367d:35,19,82;--n11183a:#100927;--c11183a:16,9,39;--n101738:#100925;--c101738:16,9,37;--n182250:#160c35;--c182250:22,12,53;--n151c3f:#120a2b;--c151c3f:18,10,43;--n3a4272:#241456;--c3a4272:36,20,86;--n141d47:#140b2e;--c141d47:20,11,46;--n1d2961:#1b0f3f;--c1d2961:27,15,63;--n0f1638:#100925;--c0f1638:16,9,37;--n182254:#170d37;--c182254:23,13,55;--n11183d:#110928;--c11183d:17,9,40;--n101638:#100925;--c101638:16,9,37;--n25316b:#1f1148;--c25316b:31,17,72;--n253373:#20124c;--c253373:32,18,76;--n0c122d:#0d071e;--c0c122d:13,7,30;--n050818:#070410;--c050818:7,4,16;--n0f1636:#0f0824;--c0f1636:15,8,36;--n0a0f26:#0b0619;--c0a0f26:11,6,25;--n0f1738:#100925;--c0f1738:16,9,37;--n2a184c:#160c33;--c2a184c:22,12,51;--n1a2456:#180d38;--c1a2456:24,13,56;--n050819:#070411;--c050819:7,4,17;--n232e66:#1d1045;--c232e66:29,16,69;--n0e1438:#0f0824;--c0e1438:15,8,36;--n0e1434:#0f0822;--c0e1434:15,8,34;--n2a2f6b:#20114a;--c2a2f6b:32,17,74;--n0b1030:#0d071f;--c0b1030:13,7,31;--n3a4478:#261559;--c3a4478:38,21,89;--n0a0e28:#0b061a;--c0a0e28:11,6,26;--n141c4a:#140b30;--c141c4a:20,11,48;}
+body[data-r88theme="movie"] .phone-frame{background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOTAgODU5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSIgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NTkiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0idCIgY3g9IjAiIGN5PSIuMjUiIHI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBFNUE2NiIgc3RvcC1vcGFjaXR5PSIwLjg1Ii8+PHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwRTVBNjYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJvIiBjeD0iMSIgY3k9Ii44IiByPSIuOSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjQzQ2MjFBIiBzdG9wLW9wYWNpdHk9IjAuNzUiLz48c3RvcCBvZmZzZXQ9IjAuNjUiIHN0b3AtY29sb3I9IiNDNDYyMUEiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJiZWFtIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZFMkE4IiBzdG9wLW9wYWNpdHk9IjAuMyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGRTJBOCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InYiIGN4PSIuNSIgY3k9Ii40NSIgcj0iLjc1Ij48c3RvcCBvZmZzZXQ9IjAuNDUiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwMCIgc3RvcC1vcGFjaXR5PSIwLjgiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg1OSIgZmlsbD0iIzA3MDkwRCIvPjxyZWN0IHdpZHRoPSIzOTAiIGhlaWdodD0iODU5IiBmaWxsPSJ1cmwoI3QpIi8+PHJlY3Qgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NTkiIGZpbGw9InVybCgjbykiLz48cG9seWdvbiBwb2ludHM9IjE1MCwwIDI0MCwwIDM5MCw3NjAgMCw3NjAiIGZpbGw9InVybCgjYmVhbSkiLz48Y2lyY2xlIGN4PSIyMDMiIGN5PSIxOTQiIHI9IjAuOCIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC4zNiIvPjxjaXJjbGUgY3g9IjciIGN5PSI1MzkiIHI9IjEuMyIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC4yNSIvPjxjaXJjbGUgY3g9IjE3NCIgY3k9IjcwMiIgcj0iMS4wIiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjM4Ii8+PGNpcmNsZSBjeD0iNjIiIGN5PSI3MDQiIHI9IjAuNiIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC4zNSIvPjxjaXJjbGUgY3g9IjIxMCIgY3k9IjMzMSIgcj0iMS4yIiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjMzIi8+PGNpcmNsZSBjeD0iODMiIGN5PSIxMjIiIHI9IjEuMCIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC43NyIvPjxjaXJjbGUgY3g9IjMwIiBjeT0iMTU2IiByPSIxLjUiIGZpbGw9IiNGRkQ4OUEiIG9wYWNpdHk9IjAuNDAiLz48Y2lyY2xlIGN4PSIxMDEiIGN5PSIyMjQiIHI9IjAuNiIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC4yNiIvPjxjaXJjbGUgY3g9IjEyMCIgY3k9IjY2MyIgcj0iMS4wIiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjUyIi8+PGNpcmNsZSBjeD0iMjcwIiBjeT0iMjUiIHI9IjEuNCIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC42NyIvPjxjaXJjbGUgY3g9IjI2MiIgY3k9IjM5NCIgcj0iMS4wIiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjI5Ii8+PGNpcmNsZSBjeD0iNzUiIGN5PSIzOTEiIHI9IjAuNCIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC4zMyIvPjxjaXJjbGUgY3g9IjE1OSIgY3k9IjczNSIgcj0iMS40IiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjI2Ii8+PGNpcmNsZSBjeD0iNjgiIGN5PSIxMDYiIHI9IjEuMSIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC4zMCIvPjxjaXJjbGUgY3g9IjE0NiIgY3k9IjM0NSIgcj0iMS4yIiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjg0Ii8+PGNpcmNsZSBjeD0iMTg3IiBjeT0iNTI0IiByPSIwLjQiIGZpbGw9IiNGRkQ4OUEiIG9wYWNpdHk9IjAuNTMiLz48Y2lyY2xlIGN4PSIxODMiIGN5PSI1ODQiIHI9IjAuOCIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC42MiIvPjxjaXJjbGUgY3g9IjE5OSIgY3k9IjE2MiIgcj0iMC44IiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjY2Ii8+PGNpcmNsZSBjeD0iMjY1IiBjeT0iNzczIiByPSIxLjEiIGZpbGw9IiNGRkQ4OUEiIG9wYWNpdHk9IjAuNDUiLz48Y2lyY2xlIGN4PSIyNDMiIGN5PSI0NSIgcj0iMS4yIiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjgzIi8+PGNpcmNsZSBjeD0iMTE0IiBjeT0iNDIxIiByPSIxLjQiIGZpbGw9IiNGRkQ4OUEiIG9wYWNpdHk9IjAuMjciLz48Y2lyY2xlIGN4PSIxNjQiIGN5PSIyNDYiIHI9IjEuMCIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC42NyIvPjxjaXJjbGUgY3g9IjM2MiIgY3k9IjI4OSIgcj0iMC41IiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjI4Ii8+PGNpcmNsZSBjeD0iMTU4IiBjeT0iMTQ0IiByPSIwLjQiIGZpbGw9IiNGRkQ4OUEiIG9wYWNpdHk9IjAuNTkiLz48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3NzUiIHI9IjEuMiIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC43MCIvPjxjaXJjbGUgY3g9IjIyMyIgY3k9IjQ4MyIgcj0iMS41IiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjYzIi8+PGNpcmNsZSBjeD0iMjMiIGN5PSI3NTAiIHI9IjEuMCIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC42NiIvPjxjaXJjbGUgY3g9IjM4MCIgY3k9Ijc5NiIgcj0iMS41IiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjQzIi8+PGNpcmNsZSBjeD0iMzE0IiBjeT0iNjMzIiByPSIwLjciIGZpbGw9IiNGRkQ4OUEiIG9wYWNpdHk9IjAuNzgiLz48Y2lyY2xlIGN4PSIxNDQiIGN5PSI1NDEiIHI9IjEuNSIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC44MCIvPjxjaXJjbGUgY3g9Ijk3IiBjeT0iMjc0IiByPSIxLjMiIGZpbGw9IiNGRkQ4OUEiIG9wYWNpdHk9IjAuMjgiLz48Y2lyY2xlIGN4PSIxNjYiIGN5PSIxNzAiIHI9IjAuNiIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC40OCIvPjxjaXJjbGUgY3g9IjMwOSIgY3k9Ijc3NyIgcj0iMC42IiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjU3Ii8+PGNpcmNsZSBjeD0iMjA0IiBjeT0iNTkwIiByPSIxLjIiIGZpbGw9IiNGRkQ4OUEiIG9wYWNpdHk9IjAuNjciLz48Y2lyY2xlIGN4PSIxMjYiIGN5PSI3MDEiIHI9IjEuNCIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC4yNyIvPjxjaXJjbGUgY3g9IjE4NyIgY3k9IjMyMSIgcj0iMS42IiBmaWxsPSIjRkZEODlBIiBvcGFjaXR5PSIwLjQ5Ii8+PGNpcmNsZSBjeD0iMTg5IiBjeT0iNDUzIiByPSIwLjkiIGZpbGw9IiNGRkQ4OUEiIG9wYWNpdHk9IjAuNjMiLz48Y2lyY2xlIGN4PSIyNzkiIGN5PSIzNDEiIHI9IjEuMSIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC4zNSIvPjxjaXJjbGUgY3g9Ijk5IiBjeT0iMzgxIiByPSIxLjQiIGZpbGw9IiNGRkQ4OUEiIG9wYWNpdHk9IjAuNjciLz48Y2lyY2xlIGN4PSIyNTMiIGN5PSIzMzIiIHI9IjAuOSIgZmlsbD0iI0ZGRDg5QSIgb3BhY2l0eT0iMC41NiIvPjxyZWN0IHdpZHRoPSIzOTAiIGhlaWdodD0iODU5IiBmaWxsPSJ1cmwoI3YpIi8+PC9zdmc+) center/cover no-repeat!important}
+body[data-r88theme="movie"]{--r88panel:rgba(5,8,12,.72)}
+body[data-r88theme="sunset"] .phone-frame{background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOTAgODU5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSIgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NTkiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzFCMTQ2NCIgc3RvcC1vcGFjaXR5PSIxIi8+PHN0b3Agb2Zmc2V0PSIwLjM1IiBzdG9wLWNvbG9yPSIjN0IyQThDIiBzdG9wLW9wYWNpdHk9IjEiLz48c3RvcCBvZmZzZXQ9IjAuNTgiIHN0b3AtY29sb3I9IiNGMDU2OEMiIHN0b3Atb3BhY2l0eT0iMSIvPjxzdG9wIG9mZnNldD0iMC43MiIgc3RvcC1jb2xvcj0iI0ZGQTQ1QiIgc3RvcC1vcGFjaXR5PSIxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZEMzZCIiBzdG9wLW9wYWNpdHk9IjEiLz48L2xpbmVhckdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0ic3VuIiBjeD0iLjUiIGN5PSIuNSIgcj0iLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRjZCMCIgc3RvcC1vcGFjaXR5PSIxIi8+PHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiNGRkQxNUMiIHN0b3Atb3BhY2l0eT0iMC45Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkY4QTVDIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg1OSIgZmlsbD0idXJsKCNzKSIvPjxjaXJjbGUgY3g9IjM0OSIgY3k9IjE5NyIgcj0iMC45IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUwIi8+PGNpcmNsZSBjeD0iOCIgY3k9IjIxMSIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjI2Ii8+PGNpcmNsZSBjeD0iNDgiIGN5PSIyMTIiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41MiIvPjxjaXJjbGUgY3g9IjM0NiIgY3k9Ijc3IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuODQiLz48Y2lyY2xlIGN4PSIyMzEiIGN5PSIyNDQiIHI9IjAuNSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42NCIvPjxjaXJjbGUgY3g9IjEwNCIgY3k9IjE5NiIgcj0iMS4xIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjM1Ii8+PGNpcmNsZSBjeD0iMTU1IiBjeT0iNDEiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42NiIvPjxjaXJjbGUgY3g9IjI2OCIgY3k9IjEyIiByPSIwLjUiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzUiLz48Y2lyY2xlIGN4PSIxMTUiIGN5PSI4NiIgcj0iMC45IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjYyIi8+PGNpcmNsZSBjeD0iMjA5IiBjeT0iNjQiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC44MiIvPjxjaXJjbGUgY3g9IjEwNyIgY3k9IjIxOCIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjczIi8+PGNpcmNsZSBjeD0iMiIgY3k9Ijc5IiByPSIwLjkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzEiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjEwMSIgcj0iMC40IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjI5Ii8+PGNpcmNsZSBjeD0iNzUiIGN5PSI4MCIgcj0iMC40IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjU1Ii8+PGNpcmNsZSBjeD0iMTYzIiBjeT0iMTA2IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzMiLz48Y2lyY2xlIGN4PSIzNDUiIGN5PSIxMTIiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zMiIvPjxjaXJjbGUgY3g9IjYxIiBjeT0iMTA2IiByPSIwLjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNjciLz48Y2lyY2xlIGN4PSIzODIiIGN5PSI2MSIgcj0iMS4zIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ4Ii8+PGNpcmNsZSBjeD0iMzgwIiBjeT0iMjI3IiByPSIwLjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzciLz48Y2lyY2xlIGN4PSI1MyIgY3k9IjQ1IiByPSIwLjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTUiLz48Y2lyY2xlIGN4PSIzMTQiIGN5PSI1NCIgcj0iMC45IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjg0Ii8+PGNpcmNsZSBjeD0iNDMiIGN5PSI5NSIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjU3Ii8+PGNpcmNsZSBjeD0iMzE3IiBjeT0iNDYiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40OCIvPjxjaXJjbGUgY3g9IjIyMiIgY3k9IjI5IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMjYiLz48Y2lyY2xlIGN4PSIyOTciIGN5PSI3NiIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjc1Ii8+PGNpcmNsZSBjeD0iMTMzIiBjeT0iOTQiIHI9IjAuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43NiIvPjxjaXJjbGUgY3g9Ijk3IiBjeT0iODIiIHI9IjAuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40NSIvPjxjaXJjbGUgY3g9IjMwOCIgY3k9IjEyMyIgcj0iMC45IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ0Ii8+PGNpcmNsZSBjeD0iMTQ5IiBjeT0iMyIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUxIi8+PGNpcmNsZSBjeD0iMjk3IiBjeT0iMTMwIiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzQiLz48Y2lyY2xlIGN4PSIyNzMiIGN5PSI0MiIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTM4IiBjeT0iOCIgcj0iMC41IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjYzIi8+PGNpcmNsZSBjeD0iMjIiIGN5PSI5NyIgcj0iMC45IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMzIi8+PGNpcmNsZSBjeD0iMjY2IiBjeT0iNzgiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43OSIvPjxjaXJjbGUgY3g9IjE4NiIgY3k9IjIyMSIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjU1Ii8+PGNpcmNsZSBjeD0iMzQ4IiBjeT0iNjQiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zOCIvPjxjaXJjbGUgY3g9IjMyNSIgY3k9IjE2NiIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjc5Ii8+PGNpcmNsZSBjeD0iMTI5IiBjeT0iMjE0IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDAiLz48Y2lyY2xlIGN4PSIyOTkiIGN5PSI1NCIgcj0iMC41IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ2Ii8+PGNpcmNsZSBjeD0iMTc2IiBjeT0iMTUzIiByPSIwLjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTQiLz48Y2lyY2xlIGN4PSIxOTUiIGN5PSI1MjAiIHI9IjEzMCIgZmlsbD0idXJsKCNzdW4pIi8+PGcgZmlsbD0iI0ZGOUJDMCIgb3BhY2l0eT0iMC41NSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAsMjUwKSBzY2FsZSgxLjEpIj48ZWxsaXBzZSBjeD0iMCIgY3k9IjAiIHJ4PSI2MCIgcnk9IjE0Ii8+PGNpcmNsZSBjeD0iLTE4IiBjeT0iLTgiIHI9IjE4Ii8+PGNpcmNsZSBjeD0iMTIiIGN5PSItMTIiIHI9IjI0Ii8+PGNpcmNsZSBjeD0iMzYiIGN5PSItMyIgcj0iMTQiLz48L2c+PGcgZmlsbD0iI0ZGQjA4QSIgb3BhY2l0eT0iMC41NSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzMwLDMzMCkgc2NhbGUoMS4zKSI+PGVsbGlwc2UgY3g9IjAiIGN5PSIwIiByeD0iNjAiIHJ5PSIxNCIvPjxjaXJjbGUgY3g9Ii0xOCIgY3k9Ii04IiByPSIxOCIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iLTEyIiByPSIyNCIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iLTMiIHI9IjE0Ii8+PC9nPjxnIGZpbGw9IiNGRkQwQTAiIG9wYWNpdHk9IjAuNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTAsNDUwKSBzY2FsZSgwLjkpIj48ZWxsaXBzZSBjeD0iMCIgY3k9IjAiIHJ4PSI2MCIgcnk9IjE0Ii8+PGNpcmNsZSBjeD0iLTE4IiBjeT0iLTgiIHI9IjE4Ii8+PGNpcmNsZSBjeD0iMTIiIGN5PSItMTIiIHI9IjI0Ii8+PGNpcmNsZSBjeD0iMzYiIGN5PSItMyIgcj0iMTQiLz48L2c+PHBhdGggZD0iTTAgNjAwIEw0MCA1NzUgODAgNTkwIDgwIDU0MCA5MiA1MTUgMTA0IDU0MCAxMDQgNTkwIDE1MCA1NzAgMTcwIDUyMCAxNzAgNTAwIDE4MiA0NzggMTk0IDUwMCAxOTQgNTIwIDIxNSA1NzIgMjcwIDU5MCAyOTAgNTQ1IDMwMiA1MjIgMzE0IDU0NSAzMTQgNTg4IDM5MCA1NjUgMzkwIDg1OSAwIDg1OVoiIGZpbGw9IiMzQTE0NTIiLz48cGF0aCBkPSJNMCA2NjAgUTEwMCA2MjAgMjAwIDY1NSBUMzkwIDY0MCBWODU5IEgwWiIgZmlsbD0iIzFFMEEzMyIvPjwvc3ZnPg==) center/cover no-repeat!important}
+body[data-r88theme="sunset"]{--r88panel:rgba(30,8,48,.82)}
+body[data-r88theme="galaxy"] .phone-frame{background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOTAgODU5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSIgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NTkiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iYSIgY3g9Ii4yIiBjeT0iLjQiIHI9Ii43Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM4RTJERTIiIHN0b3Atb3BhY2l0eT0iMC43NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhFMkRFMiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImIiIGN4PSIuOSIgY3k9Ii43NSIgcj0iLjciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzAwQjREOCIgc3RvcC1vcGFjaXR5PSIwLjU1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDBCNEQ4IiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGQjI2QiIgc3RvcC1vcGFjaXR5PSIxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN0EyRThFIiBzdG9wLW9wYWNpdHk9IjEiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg1OSIgZmlsbD0iIzA1MDQxQSIvPjxyZWN0IHdpZHRoPSIzOTAiIGhlaWdodD0iODU5IiBmaWxsPSJ1cmwoI2EpIi8+PHJlY3Qgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NTkiIGZpbGw9InVybCgjYikiLz48Y2lyY2xlIGN4PSIyMDYiIGN5PSIxMTEiIHI9IjAuOSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC44MyIvPjxjaXJjbGUgY3g9IjI5MSIgY3k9Ijc5OCIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjY0Ii8+PGNpcmNsZSBjeD0iMjI4IiBjeT0iNDk3IiByPSIxLjMiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuODQiLz48Y2lyY2xlIGN4PSIyOTAiIGN5PSI2OTgiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41MyIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjU4IiByPSIxLjMiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMjYiLz48Y2lyY2xlIGN4PSIzMzgiIGN5PSI2OTUiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC44MCIvPjxjaXJjbGUgY3g9IjMzNiIgY3k9IjQwNyIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjczIi8+PGNpcmNsZSBjeD0iMTI3IiBjeT0iODUiIHI9IjAuNyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43NSIvPjxjaXJjbGUgY3g9IjMyOSIgY3k9IjE2OSIgcj0iMS4xIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjM1Ii8+PGNpcmNsZSBjeD0iMjExIiBjeT0iMzc1IiByPSIxLjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzUiLz48Y2lyY2xlIGN4PSIzMzMiIGN5PSIzMzkiIHI9IjAuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zNiIvPjxjaXJjbGUgY3g9IjI0NSIgY3k9IjUwNyIgcj0iMS4zIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ0Ii8+PGNpcmNsZSBjeD0iMzc1IiBjeT0iNjk1IiByPSIxLjAiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTIiLz48Y2lyY2xlIGN4PSIxMTciIGN5PSI2IiByPSIwLjQiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTAiLz48Y2lyY2xlIGN4PSIxMzQiIGN5PSI3NzYiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4yNiIvPjxjaXJjbGUgY3g9IjM1NiIgY3k9IjIyMCIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQxIi8+PGNpcmNsZSBjeD0iMjg0IiBjeT0iNzQ1IiByPSIxLjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTQiLz48Y2lyY2xlIGN4PSIyMyIgY3k9IjMzMiIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjYyIi8+PGNpcmNsZSBjeD0iODMiIGN5PSI0NTEiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42MCIvPjxjaXJjbGUgY3g9IjIwMSIgY3k9Ijc3OCIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjM1Ii8+PGNpcmNsZSBjeD0iMzA1IiBjeT0iNjMzIiByPSIwLjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMjgiLz48Y2lyY2xlIGN4PSI3NSIgY3k9IjUzMSIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ5Ii8+PGNpcmNsZSBjeD0iMTUyIiBjeT0iMzkwIiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuODEiLz48Y2lyY2xlIGN4PSIzMzQiIGN5PSIyNTEiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43OSIvPjxjaXJjbGUgY3g9IjE0NCIgY3k9IjM3MCIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjI3Ii8+PGNpcmNsZSBjeD0iMjI3IiBjeT0iMTgiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zOSIvPjxjaXJjbGUgY3g9IjM2MSIgY3k9IjY0NSIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjU1Ii8+PGNpcmNsZSBjeD0iODQiIGN5PSIxOTEiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zMSIvPjxjaXJjbGUgY3g9IjI3NSIgY3k9IjYxNCIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMzIi8+PGNpcmNsZSBjeD0iMTEyIiBjeT0iMjgiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zNCIvPjxjaXJjbGUgY3g9IjIwMiIgY3k9IjUyNCIgcj0iMS4zIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMzciIGN5PSI0MzEiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42MCIvPjxjaXJjbGUgY3g9IjMwOSIgY3k9IjEiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43MyIvPjxjaXJjbGUgY3g9IjI3MyIgY3k9IjE4MCIgcj0iMC45IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUzIi8+PGNpcmNsZSBjeD0iMjY2IiBjeT0iMTY5IiByPSIxLjQiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzYiLz48Y2lyY2xlIGN4PSIzODAiIGN5PSI4MiIgcj0iMC45IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjgzIi8+PGNpcmNsZSBjeD0iMTM5IiBjeT0iNzQwIiByPSIwLjkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTMiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI3MTkiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC44MyIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iMTE1IiByPSIwLjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTkiLz48Y2lyY2xlIGN4PSIxNjgiIGN5PSI3MzIiIHI9IjAuOSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjE3NSIgY3k9IjU2MSIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjU5Ii8+PGNpcmNsZSBjeD0iMzgzIiBjeT0iOTIiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zMCIvPjxjaXJjbGUgY3g9IjM0NyIgY3k9IjQyMSIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ5Ii8+PGNpcmNsZSBjeD0iNzYiIGN5PSI3MTIiIHI9IjAuNSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC44NCIvPjxjaXJjbGUgY3g9IjE0NCIgY3k9IjQ3NiIgcj0iMS4xIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjY4Ii8+PGNpcmNsZSBjeD0iMzQiIGN5PSI1NDEiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40NyIvPjxjaXJjbGUgY3g9IjM3OCIgY3k9IjY1MyIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjc4Ii8+PGNpcmNsZSBjeD0iMjIiIGN5PSI1NDEiIHI9IjEuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41NyIvPjxjaXJjbGUgY3g9IjIzMiIgY3k9IjUyNSIgcj0iMC41IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ0Ii8+PGNpcmNsZSBjeD0iMjk0IiBjeT0iMzM1IiByPSIwLjkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMjUiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjEwIiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDciLz48Y2lyY2xlIGN4PSI1NiIgY3k9IjE1MyIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjM0Ii8+PGNpcmNsZSBjeD0iMjk3IiBjeT0iODUyIiByPSIwLjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuODAiLz48Y2lyY2xlIGN4PSI5OSIgY3k9IjM3NiIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUyIi8+PGNpcmNsZSBjeD0iMzMxIiBjeT0iNjE4IiByPSIwLjUiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzciLz48Y2lyY2xlIGN4PSIyODIiIGN5PSI0NTIiIHI9IjEuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41MyIvPjxjaXJjbGUgY3g9IjU4IiBjeT0iMjc5IiByPSIwLjUiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTkiLz48Y2lyY2xlIGN4PSIyNDQiIGN5PSIzNDEiIHI9IjAuNyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43MCIvPjxjaXJjbGUgY3g9IjM1OSIgY3k9IjM0OSIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMwIi8+PGNpcmNsZSBjeD0iMzcxIiBjeT0iNTg2IiByPSIxLjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMjYiLz48Y2lyY2xlIGN4PSIxNTAiIGN5PSIyMjQiIHI9IjEuMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41MyIvPjxjaXJjbGUgY3g9IjE4MiIgY3k9Ijc5NSIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjM1Ii8+PGNpcmNsZSBjeD0iMTQ0IiBjeT0iNDA0IiByPSIwLjkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDAiLz48Y2lyY2xlIGN4PSIxNDgiIGN5PSI3NzMiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41MCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjU2IiByPSIwLjUiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDciLz48Y2lyY2xlIGN4PSIyMzUiIGN5PSI0MjgiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjM3MCIgY3k9IjU1MyIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUwIi8+PGNpcmNsZSBjeD0iMjA4IiBjeT0iMzM2IiByPSIwLjkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTUiLz48Y2lyY2xlIGN4PSIxMzQiIGN5PSIyNjMiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43OSIvPjxjaXJjbGUgY3g9IjIxNyIgY3k9IjU5MCIgcj0iMS40IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ4Ii8+PGNpcmNsZSBjeD0iMzA3IiBjeT0iNDI2IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTIiLz48Y2lyY2xlIGN4PSIzODgiIGN5PSI1MTAiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42MiIvPjxjaXJjbGUgY3g9IjM2NCIgY3k9IjcyIiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzEiLz48Y2lyY2xlIGN4PSIxODQiIGN5PSI2NjEiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43OSIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iNTU5IiByPSIxLjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTYiLz48Y2lyY2xlIGN4PSIxNzgiIGN5PSI4NDYiIHI9IjAuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zNyIvPjxjaXJjbGUgY3g9IjE4NyIgY3k9IjYxNCIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjM2Ii8+PGNpcmNsZSBjeD0iMzA5IiBjeT0iNTEzIiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDIiLz48Y2lyY2xlIGN4PSI1IiBjeT0iMjYxIiByPSIxLjMiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuODAiLz48Y2lyY2xlIGN4PSIyNjMiIGN5PSIzMzkiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43NyIvPjxjaXJjbGUgY3g9IjEyNSIgY3k9IjYzMCIgcj0iMS4xIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjU3Ii8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNjIiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43MyIvPjxjaXJjbGUgY3g9IjEzNyIgY3k9IjM1OSIgcj0iMS4zIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjY0Ii8+PGNpcmNsZSBjeD0iMTg4IiBjeT0iNjg1IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzMiLz48Y2lyY2xlIGN4PSIxNDMiIGN5PSIzOTAiIHI9IjAuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40OSIvPjxjaXJjbGUgY3g9IjMzOCIgY3k9IjEyNSIgcj0iMS4zIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjY3Ii8+PGNpcmNsZSBjeD0iMjU3IiBjeT0iNjc3IiByPSIxLjAiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTkiLz48Y2lyY2xlIGN4PSIxMjMiIGN5PSI3MCIgcj0iMC40IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjgwIi8+PGNpcmNsZSBjeD0iMTIyIiBjeT0iNjg1IiByPSIwLjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzciLz48Y2lyY2xlIGN4PSIzMDIiIGN5PSIxNjQiIHI9IjAuOSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40MiIvPjxjaXJjbGUgY3g9IjkwIiBjeT0iMTU2IiByPSIwLjkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTIiLz48Y2lyY2xlIGN4PSIxOTYiIGN5PSI0ODIiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40OSIvPjxjaXJjbGUgY3g9IjM2MiIgY3k9IjcwMiIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjI1Ii8+PGNpcmNsZSBjeD0iMzEiIGN5PSI3MTUiIHI9IjEuMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42MiIvPjxjaXJjbGUgY3g9IjI0MiIgY3k9IjcxOSIgcj0iMC41IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjI5Ii8+PGNpcmNsZSBjeD0iMzMwIiBjeT0iNTkzIiByPSIxLjMiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzUiLz48Y2lyY2xlIGN4PSIxMjciIGN5PSI0NDkiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40NiIvPjxjaXJjbGUgY3g9IjE5NiIgY3k9IjM3MyIgcj0iMC45IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjgyIi8+PGNpcmNsZSBjeD0iMjIxIiBjeT0iNTE4IiByPSIxLjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDkiLz48Y2lyY2xlIGN4PSIxMjciIGN5PSI4MDAiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40MSIvPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjQyMiIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjcwIi8+PGNpcmNsZSBjeD0iMTg5IiBjeT0iMTc5IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDUiLz48Y2lyY2xlIGN4PSIyMjIiIGN5PSI0MTUiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42OSIvPjxjaXJjbGUgY3g9Ijc1IiBjeT0iNjc4IiByPSIwLjQiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzkiLz48Y2lyY2xlIGN4PSIxNTIiIGN5PSI1MTEiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zOSIvPjxjaXJjbGUgY3g9IjM1NCIgY3k9Ijc1NiIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUxIi8+PGNpcmNsZSBjeD0iNzUiIGN5PSIzNzUiIHI9IjAuOSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43NiIvPjxjaXJjbGUgY3g9IjY1IiBjeT0iMzg0IiByPSIwLjUiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzUiLz48Y2lyY2xlIGN4PSIyMjEiIGN5PSI0MSIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjY4Ii8+PGNpcmNsZSBjeD0iNzYiIGN5PSI1MzEiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43OCIvPjxjaXJjbGUgY3g9IjE4MSIgY3k9IjcyNiIgcj0iMS4zIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjI3Ii8+PGNpcmNsZSBjeD0iMTc1IiBjeT0iMjIxIiByPSIwLjkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTMiLz48Y2lyY2xlIGN4PSIxNTMiIGN5PSI3MTEiIHI9IjAuOSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41MCIvPjxjaXJjbGUgY3g9IjE5NSIgY3k9Ijc3MyIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjc0Ii8+PGNpcmNsZSBjeD0iMjEiIGN5PSIyMjEiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40MyIvPjxjaXJjbGUgY3g9IjI0MSIgY3k9IjcwOCIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjI3Ii8+PGNpcmNsZSBjeD0iNDEiIGN5PSI2ODciIHI9IjAuNyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43MSIvPjxjaXJjbGUgY3g9IjM4NiIgY3k9IjQzOSIgcj0iMS4xIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ0Ii8+PGNpcmNsZSBjeD0iMiIgY3k9IjM5MSIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ3Ii8+PGNpcmNsZSBjeD0iODAiIGN5PSI3MjQiIHI9IjAuOSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4yNyIvPjxjaXJjbGUgY3g9IjIzNCIgY3k9IjM1MCIgcj0iMC45IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjc2Ii8+PGNpcmNsZSBjeD0iODMiIGN5PSIzNDMiIHI9IjEuMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42MyIvPjxjaXJjbGUgY3g9IjI5OCIgY3k9IjM3MSIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ1Ii8+PGNpcmNsZSBjeD0iMjk1IiBjeT0iNTU2IiByPSIxLjQiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDgiLz48Y2lyY2xlIGN4PSI1MyIgY3k9IjQ2NCIgcj0iMS40IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQzIi8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iNTgiIHI9IjAuNyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zMCIvPjxjaXJjbGUgY3g9IjE0OCIgY3k9IjMwNCIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMxIi8+PGNpcmNsZSBjeD0iMzQiIGN5PSI2MyIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjM5Ii8+PGNpcmNsZSBjeD0iMzUwIiBjeT0iNzU1IiByPSIwLjkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuODIiLz48Y2lyY2xlIGN4PSIzMTgiIGN5PSIzMjYiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40MCIvPjxjaXJjbGUgY3g9IjE4MiIgY3k9IjcwMSIgcj0iMC45IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ5Ii8+PGNpcmNsZSBjeD0iMjI4IiBjeT0iMjkiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43NiIvPjxjaXJjbGUgY3g9IjM0MSIgY3k9Ijc0NiIgcj0iMC41IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjM1Ii8+PGNpcmNsZSBjeD0iMzA3IiBjeT0iNzkxIiByPSIxLjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzYiLz48Y2lyY2xlIGN4PSIyMTEiIGN5PSIyMjAiIHI9IjEuMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC44NCIvPjxjaXJjbGUgY3g9IjM2NyIgY3k9IjU3OCIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjY4Ii8+PGNpcmNsZSBjeD0iNTciIGN5PSI2MzMiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zMSIvPjxjaXJjbGUgY3g9IjI4NCIgY3k9Ijk5IiByPSIwLjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDMiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIzMzIiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43NCIvPjxjaXJjbGUgY3g9Ijg5IiBjeT0iMTU4IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDEiLz48Y2lyY2xlIGN4PSIyNjMiIGN5PSI2ODYiIHI9IjAuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42OSIvPjxjaXJjbGUgY3g9IjI5NSIgY3k9IjY0MCIgcj0iMC41IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjcyIi8+PGNpcmNsZSBjeD0iMjc0IiBjeT0iODQ2IiByPSIxLjAiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzAiLz48Y2lyY2xlIGN4PSIzMjMiIGN5PSIxODAiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40MCIvPjxjaXJjbGUgY3g9IjMwNiIgY3k9IjcxOCIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjYzIi8+PGNpcmNsZSBjeD0iMzUwIiBjeT0iNTQ4IiByPSIxLjQiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzkiLz48Y2lyY2xlIGN4PSIwIiBjeT0iMzEwIiByPSIwLjkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuODIiLz48Y2lyY2xlIGN4PSIyODIiIGN5PSI3NDEiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41NyIvPjxjaXJjbGUgY3g9IjM1NyIgY3k9IjUxOSIgcj0iMS40IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjgxIi8+PGNpcmNsZSBjeD0iMTcxIiBjeT0iMjA1IiByPSIxLjMiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDAiLz48Y2lyY2xlIGN4PSIxMTMiIGN5PSIyODIiIHI9IjEuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4yOSIvPjxjaXJjbGUgY3g9IjIyMyIgY3k9IjUyNSIgcj0iMS40IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjgyIi8+PGNpcmNsZSBjeD0iNTIiIGN5PSI2ODEiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zNiIvPjxjaXJjbGUgY3g9IjI0NCIgY3k9IjQwOSIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUwIi8+PGNpcmNsZSBjeD0iMzUxIiBjeT0iNTg0IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzgiLz48Y2lyY2xlIGN4PSIzNTEiIGN5PSIzMDciIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjE2MiIgY3k9IjY4NyIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjc0Ii8+PGNpcmNsZSBjeD0iMzQxIiBjeT0iMjIxIiByPSIxLjMiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNjMiLz48Y2lyY2xlIGN4PSIzMyIgY3k9IjE3NyIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ4Ii8+PGNpcmNsZSBjeD0iNzMiIGN5PSIzMjgiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40NCIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iNDg0IiByPSIwLjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuODAiLz48Y2lyY2xlIGN4PSIzMTQiIGN5PSI2MzUiIHI9IjAuNSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zNSIvPjxjaXJjbGUgY3g9Ijk1IiBjeT0iMzk5IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDUiLz48Y2lyY2xlIGN4PSI5MyIgY3k9IjM4OCIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjc0Ii8+PGNpcmNsZSBjeD0iMTYzIiBjeT0iNzU4IiByPSIwLjUiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNjQiLz48Y2lyY2xlIGN4PSIzNCIgY3k9IjM5NyIgcj0iMS4zIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjY2Ii8+PGNpcmNsZSBjeD0iMzQ5IiBjeT0iMTQxIiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNjMiLz48Y2lyY2xlIGN4PSIyMzIiIGN5PSI1MjIiIHI9IjAuNyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4yNSIvPjxjaXJjbGUgY3g9IjI2MSIgY3k9Ijg0NSIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjQ2Ii8+PGNpcmNsZSBjeD0iMzkwIiBjeT0iNzAxIiByPSIxLjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDQiLz48Y2lyY2xlIGN4PSI0NSIgY3k9Ijk2IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMjUiLz48Y2lyY2xlIGN4PSIzNTciIGN5PSI3MzUiIHI9IjAuOSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41OSIvPjxjaXJjbGUgY3g9IjkwIiBjeT0iMzcyIiByPSIxLjAiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNjciLz48Y2lyY2xlIGN4PSIyODEiIGN5PSI0MzAiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41MSIvPjxjaXJjbGUgY3g9IjM1MSIgY3k9IjgyNCIgcj0iMC41IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjM1Ii8+PGNpcmNsZSBjeD0iMzUzIiBjeT0iMzkyIiByPSIxLjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTQiLz48Y2lyY2xlIGN4PSIyNDMiIGN5PSI0NjQiIHI9IjAuNyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC44NSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjEzOSIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjI4Ii8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMzQ4IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzciLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjIzIiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNTEiLz48Y2lyY2xlIGN4PSIzMjIiIGN5PSIzMTUiIHI9IjEuMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42NiIvPjxjaXJjbGUgY3g9IjM0OCIgY3k9IjYzNyIgcj0iMS40IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjgwIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSI2MDMiIHI9IjAuOSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40NiIvPjxjaXJjbGUgY3g9IjM1NCIgY3k9IjI0MyIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjU3Ii8+PGNpcmNsZSBjeD0iMTQ3IiBjeT0iMjgyIiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzMiLz48Y2lyY2xlIGN4PSIxNjciIGN5PSIzMTEiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43NSIvPjxjaXJjbGUgY3g9IjIwOSIgY3k9IjMwMCIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMwIi8+PGNpcmNsZSBjeD0iNjMiIGN5PSI4MzciIHI9IjAuNyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41NCIvPjxjaXJjbGUgY3g9IjIzNSIgY3k9IjE3MCIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjY3Ii8+PGNpcmNsZSBjeD0iMzYzIiBjeT0iMjI4IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMjgiLz48Y2lyY2xlIGN4PSIzNzAiIGN5PSI4MTIiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42MSIvPjxjaXJjbGUgY3g9Ijk3IiBjeT0iMzA1IiByPSIxLjAiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzYiLz48Y2lyY2xlIGN4PSI1MiIgY3k9IjU3NiIgcj0iMC41IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjI2Ii8+PGNpcmNsZSBjeD0iMTkiIGN5PSI0MjkiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC40OCIvPjxjaXJjbGUgY3g9IjM0MiIgY3k9IjE4NiIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjM5Ii8+PGNpcmNsZSBjeD0iMzQ3IiBjeT0iNDI2IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMzAiLz48Y2lyY2xlIGN4PSIyMjkiIGN5PSI4NDAiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjM2NCIgY3k9IjY4IiByPSIwLjkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDQiLz48Y2lyY2xlIGN4PSIxMzYiIGN5PSIzOTIiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41NCIvPjxjaXJjbGUgY3g9IjEwNyIgY3k9IjQyNiIgcj0iMC43IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjgyIi8+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTc1IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNDUiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxMjYiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41OSIvPjxjaXJjbGUgY3g9IjM4OSIgY3k9IjI5MCIgcj0iMS40IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUwIi8+PGNpcmNsZSBjeD0iMzU0IiBjeT0iNjMyIiByPSIwLjUiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzUiLz48Y2lyY2xlIGN4PSIzODUiIGN5PSI1MDciIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4yOCIvPjxjaXJjbGUgY3g9IjE3MCIgY3k9IjgzOCIgcj0iMS4wIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjU0Ii8+PGNpcmNsZSBjeD0iMTY3IiBjeT0iMjI1IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNzIiLz48Y2lyY2xlIGN4PSIzNjciIGN5PSI1OTQiIHI9IjAuNSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41MiIvPjxjaXJjbGUgY3g9IjE0OSIgY3k9IjIwNyIgcj0iMS4xIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjcxIi8+PGNpcmNsZSBjeD0iMTc1IiBjeT0iNjY1IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuODMiLz48Y2lyY2xlIGN4PSIyMTIiIGN5PSIxNDciIHI9IjEuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zNSIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjQwNCIgcj0iMS4zIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjc0Ii8+PGNpcmNsZSBjeD0iMzA0IiBjeT0iNjEiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zNCIvPjxjaXJjbGUgY3g9Ijg1IiBjeT0iMTI2IiByPSIwLjkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMjYiLz48Y2lyY2xlIGN4PSIxNTIiIGN5PSI0MDQiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC42OCIvPjxjaXJjbGUgY3g9IjEzNSIgY3k9IjY1NiIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjM2Ii8+PGNpcmNsZSBjeD0iOTkiIGN5PSIyOTYiIHI9IjAuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41MyIvPjxjaXJjbGUgY3g9IjE0OCIgY3k9IjQ2NCIgcj0iMS4zIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjc1Ii8+PGNpcmNsZSBjeD0iNDEiIGN5PSI3NTYiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC44MyIvPjxjaXJjbGUgY3g9IjE2OSIgY3k9IjE3NSIgcj0iMS4zIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjc4Ii8+PGNpcmNsZSBjeD0iMzE4IiBjeT0iMTUwIiByPSI0MCIgZmlsbD0idXJsKCNwKSIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjMxOCIgY3k9IjE1MCIgcng9IjY4IiByeT0iMTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRDlBMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIG9wYWNpdHk9Ii43IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTggMzE4IDE1MCkiLz48L3N2Zz4=) center/cover no-repeat!important}
+body[data-r88theme="galaxy"]{--r88panel:rgba(10,6,34,.72)}
+body[data-r88theme]:not([data-r88theme="blue"]) .screen{background:transparent!important}
+body[data-r88theme]:not([data-r88theme="blue"]) #screen-lobby .penalty-section,body[data-r88theme]:not([data-r88theme="blue"]) #screen-lobby #lobbyStatusBanner,body[data-r88theme]:not([data-r88theme="blue"]) #screen-home .btn-navy-option:not(#btnPrivateRoom):not(#btnFriendsRecord):not(#btnPlayBots),body[data-r88theme]:not([data-r88theme="blue"]) #screen-home .name-input{background:var(--r88panel)!important}
+body[data-r88theme]:not([data-r88theme="blue"]) #screen-home .crest-tagline{color:#fff;text-shadow:0 1px 4px #000}
+
+/* ---------- moving sky ---------- */
+#r88Fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* ---------- Home ---------- */
+#screen-home #btnFriendsRecord .mode-icon-chip,#screen-home .mode-icon-chip,#screen-home .field-label{display:none}
+#screen-home #playerNameInput{display:none}
+#screen-home .name-box-wrap.editing #playerNameInput{display:block;text-align:center}
+#screen-home .name-box-wrap.editing #r88Hi{display:none}
+#r88Hi{display:block;width:100%;background:none;border:0;font:700 18px inherit;font-family:inherit;color:#F4F1E8;padding:6px;text-shadow:0 1px 4px #000}
+#r88Hi i{font-style:normal;opacity:.6;font-size:14px}
+.r88-homerow{display:flex;gap:10px}
+.r88-homerow>button{flex:1;justify-content:center;white-space:nowrap}
+#screen-home #btnPrivateRoom{background:linear-gradient(180deg,#F8C54B,#E5A31C);color:#141B3D;border-color:#F4B429}
+#screen-home #btnPlayBots{background:none;box-shadow:none;border:0;color:#F4B429;justify-content:center;text-shadow:0 1px 4px #000}
+#screen-home .home-footer{justify-content:space-around;margin-top:22px}
+#screen-home #homePenaltyLimit{display:none}
+#screen-home #btnFriendsRecord,#screen-home #btnHomeSettings{background:none;border:0;box-shadow:none;width:auto;color:#D5DBF5;font-size:14px;font-weight:700;padding:10px;font-family:inherit;text-decoration:none;text-shadow:0 1px 4px #000;cursor:pointer}
+/* ---------- Settings ---------- */
+#screen-settings .settings-card{background:none;border:0;box-shadow:none;width:100%;max-width:none;margin:0;flex:1;min-height:100%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column;gap:0;padding:14px 22px 10px;overflow:visible}
+#screen-settings{align-items:stretch;justify-content:flex-start;padding:0}
+.r88-shead{text-align:center;margin-bottom:6px}
+.r88-shead .c{font-size:24px;line-height:1}
+.r88-shead .t{display:flex;align-items:center;gap:10px;font:700 24px Cinzel,serif;letter-spacing:.14em;color:#F4B429}
+.r88-shead .t:before,.r88-shead .t:after{content:'';flex:1;height:2px;background:linear-gradient(90deg,transparent,#E8B84A)}
+.r88-shead .t:after{transform:scaleX(-1)}
+.r88-box{position:relative;border:1px solid rgba(232,184,74,.75);border-radius:16px;background:var(--r88panel,rgba(16,23,56,.85));box-shadow:0 0 14px rgba(232,184,74,.18);padding:9px 12px 2px;margin-top:17px}
+.r88-box>h4{position:absolute;top:-9px;left:0;right:0;margin:0;text-align:center;pointer-events:none}
+.r88-box>h4 span{background:#14110a;color:#F4C24C;font-size:11px;font-weight:800;letter-spacing:.14em;padding:2px 10px}
+.r88-row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:50px;border-bottom:1px solid rgba(232,184,74,.16);font-size:14.5px;font-weight:700;color:#F4F1E8}
+.r88-row:last-child{border-bottom:0}
+.r88-row.col{flex-direction:column;align-items:stretch;justify-content:center;padding:4px 0 8px;gap:7px}
+#screen-settings .r88-seg{display:flex;gap:2px;background:rgba(0,0,0,.45);border:1px solid rgba(232,184,74,.4);border-radius:11px;padding:3px;margin:0;grid-template-columns:none}
+#screen-settings .r88-seg .opt-btn{flex:1 0 auto;background:none;border:0;box-shadow:none;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:800;color:#C3C8DD;min-height:0;width:auto}
+#screen-settings .r88-seg .opt-btn.active{background:#E5A31C;color:#141208}
+#screen-settings .penalty-section.r88-row{background:none;border:0;border-bottom:1px solid rgba(232,184,74,.16);border-radius:0;padding:0;margin:0}
+#screen-settings .penalty-section .stepper-row{margin:0;gap:6px;width:auto;flex:none}
+#screen-settings .penalty-section .step-btn{background:none;border:0;box-shadow:none;width:34px;height:34px;font-size:22px;color:#C3C8DD}
+#screen-settings .penalty-section .penalty-input{background:none;border:0;width:38px!important;min-width:0!important;font-size:17px!important;padding:0!important;color:#FACC4D}
+#screen-settings #settingsRecBtn{background:none!important;border:0!important;box-shadow:none;border-radius:0;width:100%;padding:0;justify-content:space-between!important;color:#F4F1E8!important;font-size:14.5px;font-weight:700;min-height:50px;display:flex;align-items:center}
+#screen-settings #settingsRecBtn:after{content:'›';color:#FACC4D;font-size:22px}
+.r88-bottom{margin-top:auto;padding-top:14px}
+.r88-btns{display:flex;gap:10px}
+#screen-settings .r88-btns button{margin:0;height:52px;justify-content:center;font-size:16px}
+#screen-settings .r88-btns #settingsLeaveBtn{flex:1;background:rgba(80,14,22,.85)!important;border:1px solid #F87171!important;color:#FFD5D5!important;text-align:center}
+#screen-settings .r88-btns #settingsResumeBtn{flex:1.6}
+.r88-log{text-align:center;padding:10px 0 2px;font-size:12px}
+#screen-settings #settingsLogBtn{color:#AEB4CC!important;text-decoration:underline;cursor:pointer;font-weight:600}
+@media (max-height:760px){.r88-row{min-height:42px}.r88-box{margin-top:14px}.r88-shead .c{display:none}#screen-settings #settingsRecBtn{min-height:42px}#screen-settings .r88-btns button{height:46px}}
+/* ---------- Room ---------- */
+#noCountRow{display:none!important}
+#r88TestTag{display:none;width:max-content;margin-top:5px;font:800 12px 'Plus Jakarta Sans',sans-serif;letter-spacing:0;text-transform:none;color:#FFD97A;border:1px solid #E8B84A;border-radius:9px;padding:2px 9px;background:rgba(60,42,8,.85)}
+#screen-lobby .lobby-title{user-select:none;-webkit-user-select:none;touch-action:manipulation}
+</style>
+<script id="r88-dec26d">
+(function () {
+  function get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function $(s) { return document.querySelector(s); }
+  function el(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
+
+  /* ===== themes ===== */
+  var THEMES = ['movie', 'sunset', 'galaxy', 'blue', 'auto'], ROT = ['galaxy', 'movie', 'sunset'];
+  var theme = get('r88_theme', 'galaxy'); if (THEMES.indexOf(theme) < 0) theme = 'galaxy';
+  var move = get('r88_move', 'on'), autoI = Number(get('r88_auto_i', '0')) || 0, parts = [], shown = '';
+  function cur() { return theme === 'auto' ? ROT[autoI % ROT.length] : theme; }
+  function applyTheme() {
+    var c = cur(); document.body.setAttribute('data-r88theme', c);
+    var m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', { movie: '#07090D', sunset: '#1B1464', galaxy: '#0B0724', blue: '#141C45' }[c]);
+    if (c !== shown) { shown = c; seed(); }
+  }
+
+  /* ===== moving sky: dust (movie), petals (sunset), twinkling stars (galaxy) ===== */
+  var frame = $('.phone-frame'), cv = document.createElement('canvas'); cv.id = 'r88Fxc';
+  if (frame) frame.insertBefore(cv, frame.firstChild);
+  var g = cv.getContext('2d'), W = 0, H = 0, shoot = null;
+  function seed() {
+    parts = []; var n = shown === 'galaxy' ? 45 : shown === 'sunset' ? 18 : 28;
+    for (var i = 0; i < n; i++) parts.push({ x: Math.random(), y: Math.random(), s: Math.random(), p: Math.random() * 6.28 });
+  }
+  var lastT = 0;
+  function tick(t) {
+    requestAnimationFrame(tick);
+    if (t - lastT < 40) return; var dt = Math.min(100, t - lastT) / 1000; lastT = t;
+    var on = move === 'on' && shown !== 'blue' && !document.hidden;
+    if (!on) { if (cv.width) g.clearRect(0, 0, cv.width, cv.height); return; }
+    var w = cv.clientWidth, h = cv.clientHeight; if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; }
+    g.clearRect(0, 0, W, H);
+    parts.forEach(function (q) {
+      if (shown === 'galaxy') {
+        g.globalAlpha = .25 + .75 * Math.abs(Math.sin(t / 900 + q.p)); g.fillStyle = '#fff';
+        g.beginPath(); g.arc(q.x * W, q.y * H, .5 + q.s * 1.3, 0, 7); g.fill();
+      } else if (shown === 'sunset') {
+        q.y += dt * (.025 + q.s * .03); if (q.y > 1.03) { q.y = -.03; q.x = Math.random(); }
+        g.globalAlpha = .8; g.fillStyle = '#FFC3DA'; g.beginPath();
+        g.ellipse(q.x * W + Math.sin(t / 900 + q.p) * 18, q.y * H, 5, 2.6, q.p + t / 800, 0, 7); g.fill();
+      } else {
+        q.y -= dt * (.008 + q.s * .015); if (q.y < -.02) { q.y = 1.02; q.x = Math.random(); }
+        g.globalAlpha = .2 + q.s * .5; g.fillStyle = '#FFD89A'; g.beginPath();
+        g.arc(q.x * W + Math.sin(t / 1500 + q.p) * 10, q.y * H, .7 + q.s * 1.4, 0, 7); g.fill();
+      }
+    });
+    if (shown === 'galaxy') {
+      if (!shoot && Math.random() < .006) shoot = { x: Math.random() * W, y: Math.random() * H * .5, a: 0 };
+      if (shoot) {
+        shoot.a += dt; var x = shoot.x + shoot.a * 260, y = shoot.y + shoot.a * 140;
+        g.globalAlpha = Math.max(0, 1 - shoot.a / .9); g.strokeStyle = '#fff'; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x - 45, y - 24); g.stroke(); if (shoot.a > .9) shoot = null;
+      }
+    }
+    g.globalAlpha = 1;
+  }
+
+  /* ===== Home (choice A) ===== */
+  (function () {
+    var home = $('#screen-home'), wrap = home.querySelector('.name-box-wrap'), inp = $('#playerNameInput');
+    var hi = el('<button type="button" id="r88Hi"></button>'); wrap.appendChild(hi);
+    function greet() { var n = 'Hi, ' + (inp.value.trim() || 'Player') + ' '; if (hi.dataset.n !== n) { hi.dataset.n = n; hi.textContent = n; hi.appendChild(el('<i>✎</i>')); } }
+    hi.addEventListener('click', function () { wrap.classList.add('editing'); inp.focus(); try { inp.select(); } catch (e) {} });
+    inp.addEventListener('blur', function () { wrap.classList.remove('editing'); greet(); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') inp.blur(); });
+    greet(); setInterval(greet, 500);
+    var acts = home.querySelector('.mode-actions'), bots = $('#btnPlayBots'), cr = $('#btnPrivateRoom'), jo = $('#btnJoinRoom'), rec = $('#btnFriendsRecord'), foot = home.querySelector('.home-footer'), st = $('#btnHomeSettings');
+    var row = el('<div class="r88-homerow"></div>'); row.appendChild(cr); row.appendChild(jo);
+    cr.innerHTML = '<span>👑 Create Room</span>'; jo.innerHTML = '<span>🔗 Join Room</span>'; bots.innerHTML = '<span>Training with Bots ›</span>';
+    acts.appendChild(row); acts.appendChild(bots);
+    rec.className = ''; rec.innerHTML = '📊 Friends Record'; foot.insertBefore(rec, st);
+  })();
+
+  /* ===== Settings ===== */
+  var sync;
+  (function () {
+    var card = $('#screen-settings .settings-card');
+    var sfx = $('#sfxGroup'), hap = $('#hapticsGroup'), size = $('#cardSizeGroup'), spd = $('#speedGroup');
+    var pen = card.querySelector('.penalty-section'), note = $('#settingsOwnerOnlyNote'), rec = $('#settingsRecBtn'), res = $('#settingsResumeBtn'), leave = $('#settingsLeaveBtn'), log = $('#settingsLogBtn');
+    function label(gr, list) { [].forEach.call(gr.querySelectorAll('.opt-btn'), function (b, i) { b.textContent = list[i]; b.type = 'button'; }); gr.className = 'r88-seg'; }
+    label(sfx, ['On', 'Off']); label(hap, ['On', 'Off']); label(size, ['Small', 'Normal', 'Big']); label(spd, ['Fast', 'Normal', 'Relaxed']);
+    function seg(id, vals, names) { var d = el('<div class="r88-seg" id="' + id + '"></div>'); vals.forEach(function (v, i) { var b = el('<button type="button" class="opt-btn"></button>'); b.dataset.val = v; b.textContent = names[i]; d.appendChild(b); }); return d; }
+    var th = seg('themeGroup', THEMES, ['Movie', 'Sunset', 'Galaxy', 'Blue', 'Auto']), mv = seg('moveGroup', ['on', 'off'], ['On', 'Off']);
+    function row(text, ctl, cls) { var r = el('<div class="r88-row ' + (cls || '') + '"><span></span></div>'); r.firstChild.textContent = text; r.appendChild(ctl); return r; }
+    function box(t) { return el('<div class="r88-box"><h4><span>◆ ' + t + ' ◆</span></h4></div>'); }
+    var head = el('<div class="r88-shead"><div class="c">👑</div><div class="t">SETTINGS</div></div>');
+    var look = box('LOOK'), sound = box('SOUND'), game = box('GAME');
+    look.appendChild(row('🎨 Theme', th, 'col')); look.appendChild(row('✨ Movement', mv)); look.appendChild(row('🃏 Card size', size));
+    sound.appendChild(row('🔊 Sound', sfx)); sound.appendChild(row('📳 Vibration', hap));
+    game.appendChild(row('🤖 Bot speed', spd));
+    var pl = pen.querySelector('.setting-group-label'); pl.outerHTML = '<span>⚠️ Penalties to end</span>'; pen.classList.add('r88-row');
+    game.appendChild(pen); rec.innerHTML = '📊 Friends Record'; game.appendChild(rec);
+    var bottom = el('<div class="r88-bottom"><div class="r88-btns"></div><div class="r88-log"></div></div>');
+    leave.textContent = 'Leave'; bottom.firstChild.appendChild(leave); bottom.firstChild.appendChild(res);
+    log.textContent = 'Copy game log'; bottom.lastChild.appendChild(log);
+    card.innerHTML = ''; [head, look, sound, game, note, bottom].forEach(function (n) { card.appendChild(n); });
+    note.style.marginTop = '8px';
+    function mark() {
+      [[th, theme], [mv, move]].forEach(function (a) { [].forEach.call(a[0].children, function (b) { b.classList.toggle('active', b.dataset.val === a[1]); }); });
+    }
+    th.addEventListener('click', function (e) { var b = e.target.closest('.opt-btn'); if (!b) return; theme = b.dataset.val; set('r88_theme', theme); mark(); applyTheme(); });
+    mv.addEventListener('click', function (e) { var b = e.target.closest('.opt-btn'); if (!b) return; move = b.dataset.val; set('r88_move', move); mark(); });
+    mark();
+    sync = function () {
+      var inMatch = false; try { inMatch = !!state.matchStarted; } catch (e) {}
+      var d = inMatch ? '' : 'none'; if (leave.style.display !== d) leave.style.display = d;
+      var tx = inMatch ? '▶ Resume' : 'Done'; if (res.textContent !== tx) res.textContent = tx;
+    };
+    var sc = $('#screen-settings');
+    new MutationObserver(function () { sync(); }).observe(sc, { attributes: true, attributeFilter: ['class'] });
+  })();
+
+  /* ===== Room: 4 taps on PRIVATE ROOM = test mode (owner only, for this room only) ===== */
+  var title = $('#screen-lobby .lobby-title'), tag = el('<div id="r88TestTag">🧪 Test game</div>'), taps = 0, lastTap = 0;
+  title.appendChild(tag);
+  function host() { try { return !!(online.enabled && online.isHost && online.roomCode); } catch (e) { return false; } }
+  function testSync() {
+    try {
+      if (host()) window.__r88NoCount = get('r88_test', '') === String(online.roomCode);
+      else if (!online.enabled) window.__r88NoCount = false;
+      if (tag.parentNode !== title) title.appendChild(tag);
+      var d = online.enabled && window.__r88NoCount ? 'block' : 'none'; if (tag.style.display !== d) tag.style.display = d;
+    } catch (e) {}
+  }
+  title.addEventListener('click', function (e) {
+    if (e.target.closest('#lobbyBackArrow') || !host()) return;
+    var n = Date.now(); taps = n - lastTap < 700 ? taps + 1 : 1; lastTap = n;
+    if (taps < 4) return; taps = 0;
+    var on = !window.__r88NoCount; set('r88_test', on ? String(online.roomCode) : ''); testSync();
+    var s = seatsData[state.ownerSeatIdx || 0], who = (s && s.name) || 'The owner';
+    hostNotice('🧪 ' + who + ' turned ' + (on ? 'ON' : 'OFF') + ' test mode');
+  });
+
+  /* ===== keep things up to date ===== */
+  var wasOver = false, pending = false;
+  setInterval(function () {
+    testSync(); sync();
+    try {
+      var over = !!state.roundOver;
+      if (over && !wasOver) pending = true;                 // a game just finished
+      if (!over && wasOver && pending) { pending = false; autoI++; set('r88_auto_i', String(autoI)); if (theme === 'auto') applyTheme(); }
+      wasOver = over;
+    } catch (e) {}
+  }, 300);
+  applyTheme(); requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
