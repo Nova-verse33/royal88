@@ -30,7 +30,7 @@
   setInterval(function () { var n = Date.now(), g = n - last; last = n; if (g > 1500 && document.visibilityState === 'visible') R88Log('lag', 'screen thread was busy for ' + g + ' ms'); }, 500);
 })();
 </script>
-<meta name="r88-build" content="dec26e" />
+<meta name="r88-build" content="dec26f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 26 e</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 26 f</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -8735,6 +8735,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       var vb = scr === 'screen-verdict'; if (document.body.classList.contains('r88-vchat') !== vb) document.body.classList.toggle('r88-vchat', vb);
     }
     window.addEventListener('resize', function () { try { place(); } catch (e) {} });
+    (function () { var last = activeScreen(); new MutationObserver(function () { var now = activeScreen(); if (now === last) return; last = now; place._k = null; place._c = null; try { place(); } catch (e) {} }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] }); })();
     window.addEventListener('scroll', function () { try { place(); } catch (e) {} }, true);
 
     function myTurn() {
