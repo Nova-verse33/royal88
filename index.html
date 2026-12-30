@@ -30,7 +30,7 @@
   setInterval(function () { var n = Date.now(), g = n - last; last = n; if (g > 1500 && document.visibilityState === 'visible') R88Log('lag', 'screen thread was busy for ' + g + ' ms'); }, 500);
 })();
 </script>
-<meta name="r88-build" content="dec26g" />
+<meta name="r88-build" content="dec30e" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 26 g</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 30 e</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -2037,6 +2037,7 @@
         trumpReturnedToOwner: state.trumpReturnedToOwner,
         trumpOpenedBy: state.trumpOpenedBy,
         trumpAskTrick: state.trumpAskTrick,
+        trumpAskSeat: state.trumpAskSeat,
         handLengths,
         notice: { seq: online.noticeSeq || 0, msg: online.noticeMsg || '' },
         chat: (online.chat || []).slice(-30),
@@ -2138,9 +2139,10 @@
               }
               seatsData[i].away = nowAway;
               seatsData[i].idle = Boolean(msg.seatsData[i].idle);
+              seatsData[i].bg = Boolean(msg.seatsData[i].bg);
               {
                 const nowWeak = Boolean(msg.seatsData[i].weak); const wasWeak = Boolean(seatsData[i].weak);
-                if (online.hadSync && nowWeak !== wasWeak && i !== getLocalSeatIdx() && !nowAway) showToast(nowWeak ? `${seatsData[i].name} lost signal — back soon…` : `${seatsData[i].name} is back.`, 3500);
+                if (online.hadSync && nowWeak !== wasWeak && i !== getLocalSeatIdx() && !nowAway && !seatsData[i].bg) showToast(nowWeak ? `${seatsData[i].name} lost signal — back soon…` : `${seatsData[i].name} is back.`, 3500);
                 seatsData[i].weak = nowWeak;
               }
             }
@@ -2175,6 +2177,7 @@
         state.trumpReturnedToOwner = gs.trumpReturnedToOwner;
         state.trumpOpenedBy = gs.trumpOpenedBy;
         state.trumpAskTrick = gs.trumpAskTrick;
+        state.trumpAskSeat = gs.trumpAskSeat;
         state.trickNum = gs.trickNum;
         state.dealPhase = gs.dealPhase || null;
         state.dealBatch = Number(gs.dealBatch || 0);
@@ -2357,7 +2360,8 @@
 
       if (msg.actionType === 'BID') {
         if (state.currentTurnIdx === seatIdx && !state.awaitingTrumpSelection) {
-          submitBid(seatIdx, Number(msg.payload?.amount ?? state.currentBid), false);
+          const amt = Number(msg.payload?.amount ?? state.currentBid);
+          if (amt <= 88 && amt >= (state.highestBidderIdx === null ? 50 : Math.min(88, state.currentBid + 1))) submitBid(seatIdx, amt, false);
           broadcastLobbyAndState();
         }
       } else if (msg.actionType === 'PASS') {
@@ -2374,7 +2378,7 @@
         if (state.awaitingTrumpSelection && state.highestBidderIdx === seatIdx) {
           let cIdx = Number(msg.payload?.cardIdx);
           const hand = state.hands[seatIdx];
-          if (msg.payload && msg.payload.cardId && hand) { const k = hand.findIndex(c => c && c.id === msg.payload.cardId); if (k >= 0) cIdx = k; }
+          if (msg.payload && msg.payload.cardId && hand) { const k = hand.findIndex(c => c && c.id === msg.payload.cardId); if (k < 0) return; cIdx = k; }
           if (hand && hand[cIdx]) {
             const chosen = hand[cIdx];
             state.trumpCard = chosen;
@@ -2395,8 +2399,11 @@
       } else if (msg.actionType === 'PLAY_CARD') {
         if (!state.roundOver && !state.resolvingTrick && state.currentTurnIdx === seatIdx) {
           let cIdx = Number(msg.payload?.cardIdx);
-          if (msg.payload && msg.payload.cardId) { const k = (state.hands[seatIdx] || []).findIndex(c => c && c.id === msg.payload.cardId); if (k >= 0) cIdx = k; }
-          playCardAtIndex(seatIdx, cIdx);
+          let old = Boolean(msg.payload && msg.payload.trickNum && msg.payload.trickNum !== state.trickNum);
+          if (msg.payload && msg.payload.cardId) { const k = (state.hands[seatIdx] || []).findIndex(c => c && c.id === msg.payload.cardId); if (k >= 0) cIdx = k; else old = true; }
+          const card = (state.hands[seatIdx] || [])[cIdx];
+          if (!old && card && canPlayCardInTrick(seatIdx, card)) playCardAtIndex(seatIdx, cIdx);
+          else { try { R88Log('act', 'late card tap ignored'); } catch (e) {} }
           broadcastLobbyAndState();
         }
       } else if (msg.actionType === 'PLAYER_READY') {
@@ -2489,7 +2496,7 @@
       st.role = 'Human';
       st.joined = true;
       online.seatDevice[seat] = devId;
-      if (fresh) st.name = cleanName || `Player ${seat + 1}`;
+      if (fresh) st.name = r88Unique(cleanName || `Player ${seat + 1}`, seat);
       return seat;
     }
 
@@ -2533,6 +2540,7 @@
       const st = seatsData[seatIdx];
       if (!st || st.away) return;
       st.away = true;
+      st.bg = false;
       showToast(`${st.name} ${verb} — a bot is playing for them. They can rejoin with the room code.`, 6500);
       if (state.awaitingTrumpSelection && state.highestBidderIdx === seatIdx) hostAutoHideTrump(seatIdx);
       renderBidScreen();
@@ -2553,6 +2561,7 @@
         st.joined = false;
         st.role = 'Human';               // seat goes back to an open seat (default)
         st.away = false;
+        st.bg = false;
         st.name = `Player ${seatIdx + 1}`;
         online.seatDevice[seatIdx] = null;
         refreshAllSeatViews();
@@ -2587,7 +2596,7 @@
           try { e.conn.close(); } catch (err) {}
         }
       }
-      const cleanName = String(data.name || '').trim().slice(0, 16);
+      const cleanName = r88Clean(data.name).trim().slice(0, 16);
       // the same device tapping Join again must not queue twice
       online.waitlist = (online.waitlist || []).filter(w => {
         if (w.deviceId === devId && w.conn !== conn) { try { w.conn.close(); } catch (e) {} return false; }
@@ -2609,6 +2618,7 @@
       }
       const wasAway = Boolean(seatsData[seat].away);
       seatsData[seat].away = false;
+      seatsData[seat].bg = false;
       online.peerConns.set(conn.peer, { conn, seatIdx: seat, deviceId: devId, lastSeen: Date.now() });
       if (wasAway) showToast(`${seatsData[seat].name} is back in the game.`, 4000);
       hostSendSync(conn, seat);
@@ -2641,6 +2651,13 @@
         const info = online.peerConns.get(conn.peer);
         if (!info || info.conn !== conn) return;     // ignore anything from a link that is not a registered seat
         info.lastSeen = Date.now();
+        if (data.kind === 'PING') {
+          const s0 = seatsData[info.seatIdx];
+          if (s0 && Boolean(s0.bg) !== Boolean(data.bg)) {
+            s0.bg = Boolean(data.bg); s0.weak = false;
+            refreshAllSeatViews(); renderBidScreen(); renderTrickScreen(); broadcastLobbyAndState();
+          }
+        }
         if (data.kind === 'PING') { try { conn.send({ type: 'PONG' }); } catch (e) {} }
         else if (data.kind === 'ACTION') handlePeerActionOnHost(conn, data);
       });
@@ -2696,7 +2713,7 @@
           const _wk = _all.filter(e => now - (e.lastSeen || now) > 10000);
           const _allw = _all.length >= 2 && _wk.length === _all.length;
           let _ch = false;
-          _all.forEach(e => { const s0 = seatsData[e.seatIdx]; if (!s0) return; const w0 = !_allw && !s0.away && (now - (e.lastSeen || now) > 10000); if (Boolean(s0.weak) !== w0) { s0.weak = w0; _ch = true; showToast(w0 ? `${s0.name} lost signal — back soon…` : `${s0.name} is back.`, 3500); } });
+          _all.forEach(e => { const s0 = seatsData[e.seatIdx]; if (!s0) return; const w0 = !_allw && !s0.away && !s0.bg && (now - (e.lastSeen || now) > 10000); if (Boolean(s0.weak) !== w0) { s0.weak = w0; _ch = true; showToast(w0 ? `${s0.name} lost signal — back soon…` : `${s0.name} is back.`, 3500); } });
           if (_ch) broadcastLobbyAndState();
         } catch (x) {}
         for (const e of Array.from(online.peerConns.values())) {
@@ -2761,6 +2778,20 @@
       if (online.enabled && !online.isHost) return;
       askTeamName(Number(h.dataset.team));
     });
+    function r88Clean(v) { return String(v == null ? '' : v).replace(/[<>"]/g, ''); }
+    document.addEventListener('input', (ev) => {
+      const t = ev.target;
+      if (t && t.matches && t.matches('#playerNameInput,#joinPopupName,#nameWelcomeInput,.seat-name-input,#r88TeamNameInp') && /[<>"]/.test(t.value)) t.value = r88Clean(t.value);
+    }, true);
+    // no two real players in a room with the same name: the newer one becomes "Name 2"
+    function r88Unique(name, seat) {
+      const used = seatsData.filter((s, i) => i !== seat && (i === state.ownerSeatIdx || (s.role === 'Human' && s.joined !== false))).map(s => String(s.name || '').trim().toLowerCase());
+      const base = String(name || '').trim();
+      let out = base, n = 2;
+      while (used.includes(out.toLowerCase())) { out = base.slice(0, 14).trim() + ' ' + n; n++; }
+      if (out !== base) setTimeout(() => hostNotice(`The name ${base} is already taken, so it is shown as ${out}`), 300);
+      return out;
+    }
     const R88_PROTO = 4;   // raise this number whenever a new version cannot talk to older ones
 
     function hostCreateOnlineRoom(opts = {}) {
@@ -2784,7 +2815,7 @@
       online.roomCode = generateSixDigitCode();
       seatsData[0].role = 'Human';
       seatsData[0].joined = true;
-      seatsData[0].name = document.getElementById('playerNameInput')?.value.trim() || 'Player 1';
+      seatsData[0].name = r88Clean(document.getElementById('playerNameInput')?.value).trim() || 'Player 1';
       for (let i = 1; i < 6; i++) {
         seatsData[i].team = (i % 2 === 0) ? 1 : 2;
         seatsData[i].role = 'Human';        // empty seats are open for friends; the owner can fill the rest with bots before starting
@@ -2801,6 +2832,7 @@
 
       if (!opts.resumeCode) showScreen('lobby');
       setOnlineStatus('Creating room...');
+      if (opts.resumeCode) showToast('🔄 Reconnecting your room, please wait (about 20 seconds)…', 0);
 
       const startPeer = (tries) => {
       const peer = new Peer(`r88-room-${online.roomCode}`, R88_PEER_OPTIONS);
@@ -2811,6 +2843,7 @@
         if (readyBadge) readyBadge.textContent = `CODE: ${online.roomCode}`;
         setOnlineStatus(`Room ${online.roomCode} open! Share code with friends.`);
         startHostHeartbeat(peer);
+        if (opts.onOpen) opts.onOpen();
         if (!opts.resumeCode) renderLobby();
         else { showToast('Match resumed — waiting for players to reconnect…', 6000); scheduleBotIfNeeded(); }
       });
@@ -2840,6 +2873,7 @@
           return;
         }
         setOnlineStatus(`Room error: ${err?.type || 'connection failed'}`);
+        if (opts.resumeCode) showToast('Could not reconnect the room. Check your internet and reopen the game.', 6000);
       });
       };
       startPeer(0);
@@ -2849,9 +2883,16 @@
     let joinSessionSeq = 0;
     const guestCtl = { retryTimer: null, watchdog: null, helloTimer: null, hbTimer: null, peer: null, conn: null };
 
-    // Guests: the owner went quiet (app in background, or lost connection). Wait up to 60 s, then end the room.
+    // Friends: tell the owner at once when this app goes to the background or comes back
+    document.addEventListener('visibilitychange', () => {
+      const c = guestCtl.conn;
+      if (!online.enabled || online.isHost || !online.synced || !c || !c.open) return;
+      try { c.send({ kind: 'PING', bg: document.visibilityState === 'hidden' }); } catch (e) {}
+    });
+
+    // Guests: the owner went quiet (app in background, or lost connection). Wait up to 3 minutes, then go Home (Rejoin stays).
     const awayCtl = { timer: null, since: 0 };
-    const AWAY_WAIT_S = 60;
+    const AWAY_WAIT_S = 180;
     function startAwayCountdown() {
       if (awayCtl.timer || !online.enabled || online.isHost) return;
       awayCtl.since = Date.now();
@@ -2863,7 +2904,7 @@
           stopAwayCountdown(true);
           joinSessionSeq++;
           closeGuestLinks();
-          handleRoomDisbanded('The room owner did not come back within 60 seconds, so the room has ended.');
+          handleRoomDisbanded('The room owner did not come back within 3 minutes. When they are back, tap Rejoin on the Home screen.', true);
         }
       };
       awayCtl.timer = setInterval(tick, 1000);
@@ -2937,11 +2978,14 @@
       closeGuestLinks();
       const alive = () => token === joinSessionSeq;
       const MAX_ATTEMPTS = isRe ? 80 : 16;
-      let attempt = 0, synced = false, lastHostMsg = Date.now(), lostHandled = false;
+      let attempt = 0, synced = false, lastHostMsg = Date.now(), lostHandled = false, slowShown = false;
+      // A newly typed code that does not exist is reported quickly; a room this phone was already in gets longer (the owner may be reopening it)
+      let notFound = 0, wasHere = false;
+      try { wasHere = (JSON.parse(localStorage.getItem('r88_last_join') || 'null') || {}).code === cleanCode; } catch (e) {}
 
       const giveUp = (msg) => {
         if (!alive()) return;
-        if (isRe) { joinSessionSeq++; closeGuestLinks(); handleRoomDisbanded(msg); return; }
+        if (isRe) { joinSessionSeq++; closeGuestLinks(); handleRoomDisbanded(msg, true); return; }
         joinSessionSeq++;
         closeGuestLinks();
         isJoiningRoom = false;
@@ -2981,9 +3025,10 @@
           const c = guestCtl.conn;
           if (!alive() || !c) return;
           if (awayCtl.timer) { if (c.open) { try { c.send({ kind: 'PING' }); } catch (e) {} } return; }   // owner already said he stepped away
-          if (document.visibilityState === 'hidden') { lastHostMsg = Date.now(); return; }              // this phone was the one asleep
+          if (document.visibilityState === 'hidden') { lastHostMsg = Date.now(); if (c.open) { try { c.send({ kind: 'PING', bg: true }); } catch (e) {} } return; }              // this phone was the one asleep
           if (Date.now() - lastHostMsg > 30000) { try { R88Log('net', 'owner silent for 30 s'); } catch (e) {} connectionLost(); return; }
           if (c.open) { try { c.send({ kind: 'PING' }); } catch (e) {} }
+          if (Date.now() - lastHostMsg > 8000) { slowShown = true; showToast('🔄 Reconnecting to the owner, please wait…', 0); }
         }, 3000);
       };
 
@@ -3023,6 +3068,7 @@
         conn.on('data', (data) => {
           if (!data || !cur()) return;
           lastHostMsg = Date.now();
+          if (slowShown) { slowShown = false; hideToast(); }
           if (data.type === 'WAITING') {
             if (!synced) { synced = true; onSynced(); }
             closeJoinPopup();
@@ -3094,7 +3140,8 @@
           if (!alive() || guestCtl.peer !== peer || synced) return;
           const type = err && err.type;
           if (type === 'peer-unavailable') {
-            if (!isRe && attempt >= 14) { giveUp('Room not found. Check the 6-digit code and that the owner still has the room open, then tap Connect again.'); return; }
+            notFound += 1;
+            if (!isRe && (wasHere ? attempt >= 14 : notFound >= 3)) { giveUp('Room not found. Check the 6-digit code and that the owner still has the room open, then tap Connect again.'); return; }
             retry(isRe ? 4000 : 1500);
           } else {
             retry(1000);
@@ -3142,7 +3189,7 @@
     function resetAfterRoomEnds() {
       state.matchStarted = false;
       try { hideToast(); } catch (e) {}
-      seatsData.forEach(st => { st.away = false; st.idle = false; });
+      seatsData.forEach(st => { st.away = false; st.idle = false; st.bg = false; });
       try { idleCtl.strikes = [0,0,0,0,0,0]; idleCtl.key = ''; } catch (e) {}
       clearTimers();
       try { stopReadyCountdown(); } catch (e) {}
@@ -3193,13 +3240,16 @@
     }
 
     // Called on a joinee's device when the owner disbands (or the owner's connection is lost)
-    function handleRoomDisbanded(message) {
-      try { localStorage.removeItem('r88_last_join'); } catch (e) {}
+    function handleRoomDisbanded(message, keepRejoin) {
+      try {
+        if (!keepRejoin) localStorage.removeItem('r88_last_join');
+        else if (online.enabled && !online.isHost && online.roomCode) localStorage.setItem('r88_last_join', JSON.stringify({ code: online.roomCode, t: Date.now() }));
+      } catch (e) {}
       if (!online.enabled || online.isHost) return;
       teardownOnlineSession(0);
       resetAfterRoomEnds();
       showScreen('home');
-      showRoomNotice('Room disbanded', message || 'The room owner has disbanded the room.');
+      showRoomNotice(keepRejoin ? 'Owner is away' : 'Room disbanded', message || 'The room owner has disbanded the room.');
     }
 
     function showRoomNotice(title, message) {
@@ -3376,7 +3426,7 @@
     function syncPlayerNameFromInput() {
       const inp = document.getElementById('playerNameInput');
       if (inp) {
-        const val = inp.value.trim();
+        const val = r88Clean(inp.value).trim();
         const mySeatForName = getLocalSeatIdx();
         seatsData[mySeatForName].name = val || `Player ${mySeatForName + 1}`;
         updateTopScoreBars();
@@ -3606,7 +3656,8 @@
           const i = Number(inp.dataset.nameIdx);
           if (isGuest && i !== mySeat) return;
 
-          const trimmed = inp.value.trim();
+          let trimmed = inp.value.trim();
+          if (trimmed && finalize && online.enabled) { trimmed = r88Unique(trimmed, i); inp.value = trimmed; }
           if (trimmed) {
             seatsData[i].name = trimmed;
             if (i === mySeat) {
@@ -3831,7 +3882,7 @@
             ${(containerId !== 'dealSixStrip' && state.highestBidderIdx === idx && (isTrickScreen || state.awaitingTrumpSelection)) ? `<span class="p-badge winner" title="Won the bid">👑</span>` : ''}
             ${(online.enabled && seatsData[idx] && seatsData[idx].role === 'Human' && window.__r88VoiceIcon && window.__r88VoiceIcon(idx)) ? `<span class="p-badge mic">${window.__r88VoiceIcon(idx)}</span>` : ''}
             <span class="p-name">${s.name}${(s.away || s.idle) ? ' 💤' : ''}</span>
-            <span class="p-cards">${passed ? 'Passed' : satOut ? 'Sat Out' : `${count} cards`}</span>
+            <span class="p-cards">${passed ? 'Passed' : satOut ? 'Sat Out' : (s.bg && !s.away && s.role === 'Human') ? '📱 Away' : `${count} cards`}</span>
           </div>
         `;
       }).join('');
@@ -3919,7 +3970,7 @@
           return false;
         }
         // If player has no lead suit and trump is currently open/revealed on this trick, if they hold trump they must trump
-        if (!hasLead && !state.courtMode && !state.trumpHidden && state.trumpSuit && state.trumpOpenedBy === seatsData[seatIdx].name && state.trumpAskTrick === state.trickNum) {
+        if (!hasLead && !state.courtMode && !state.trumpHidden && state.trumpSuit && state.trumpAskSeat === seatIdx && state.trumpAskTrick === state.trickNum) {
           const hasTrump = hand.some(c => c.suit === state.trumpSuit);
           if (hasTrump && card.suit !== state.trumpSuit) {
             return false;
@@ -3992,7 +4043,7 @@
               if (typeof navigator.vibrate !== 'function') { try { window.r88Fx.haptic('cardMine'); } catch (e) {} }   // iPhone: buzz must happen right inside the tap
               if (online.enabled && !online.isHost) {
                 if (window.__r88PlayLock && window.__r88PlayLock > Date.now()) return;   // already sending
-                if (sendActionToHost('PLAY_CARD', { cardIdx: idx, cardId: c.id })) {
+                if (sendActionToHost('PLAY_CARD', { cardIdx: idx, cardId: c.id, trickNum: state.trickNum })) {
                   window.__r88PlayLock = Date.now() + 2500;
                   optimisticPlay(sIdx, c, el);
                 }
@@ -4257,6 +4308,7 @@
       state.trumpCard = null;
       state.trumpHidden = false;
       state.trumpOpenedBy = null;
+      state.trumpAskSeat = null;
       state.trumpAskTrick = null;
       state.teamPts = { 1: 0, 2: 0 };
       state.trickNum = 1;
@@ -4406,7 +4458,7 @@
           ? 'Opening bid: minimum 50 (1st bidder cannot pass)'
           : 'Your 6 Cards — Bid higher, call Court, or Pass';
       } else {
-        banner.textContent = `⏳ ${actor.name}${actor.role === 'Bot' ? ' (Bot)' : (actor.away ? ' (away · bot)' : (actor.idle ? ' (idle · bot)' : ''))} is bidding...`;
+        banner.textContent = `⏳ ${actor.name}${actor.role === 'Bot' ? ' (Bot)' : (actor.away ? ' (away · bot)' : (actor.idle ? (actor.bg ? ' (away · bot)' : ' (idle · bot)') : (actor.bg ? ' (away)' : '')))} is bidding...`;
         modalTitle.textContent = 'Bidding In Progress';
         curVal.textContent = state.highestBidderIdx === null
           ? 'None (Starts at 50)'
@@ -4428,7 +4480,7 @@
             botStatusTitle.textContent = 'Select Trump Card Below';
             botStatusSub.textContent = 'Tap 1 card from your hand to hide as Trump.';
           } else {
-            botStatusTitle.textContent = `${actor.name}${actor.role === 'Bot' ? ' (Bot)' : (actor.away ? ' (away · bot)' : (actor.idle ? ' (idle · bot)' : ''))} is deciding...`;
+            botStatusTitle.textContent = `${actor.name}${actor.role === 'Bot' ? ' (Bot)' : (actor.away ? ' (away · bot)' : (actor.idle ? (actor.bg ? ' (away · bot)' : ' (idle · bot)') : (actor.bg ? ' (away)' : '')))} is deciding...`;
             botStatusSub.textContent = state.highestBidderIdx === null
               ? 'Opening bid starting at 50 pts'
               : `Current bid: ${state.currentBid} pts by ${seatsData[state.highestBidderIdx].name}`;
@@ -4589,6 +4641,7 @@
     function askOpenTrump(seatIdx) {
       if (!canSeatAskOpenTrump(seatIdx)) return;
       returnTrumpToOwner(seatIdx, true);
+      state.trumpAskSeat = seatIdx;
       state.trumpAskTrick = state.trickNum;     // only the asker, and only in this trick, must play trump
       renderTrickScreen();
     }
@@ -4752,7 +4805,7 @@
           } else {
             prompt.textContent = state.currentTurnIdx === getLocalSeatIdx()
               ? 'Your Turn — Tap a gold-outlined card below to play'
-              : `Waiting for ${actor.name}${actor.role === 'Bot' ? ' (Bot)' : (actor.away ? ' (away · bot)' : (actor.idle ? ' (idle · bot)' : ''))} to play`;
+              : `Waiting for ${actor.name}${actor.role === 'Bot' ? ' (Bot)' : (actor.away ? ' (away · bot)' : (actor.idle ? (actor.bg ? ' (away · bot)' : ' (idle · bot)') : (actor.bg ? ' (away)' : '')))} to play`;
           }
         }
       }
@@ -5798,7 +5851,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
           trumpCard: isObserverBidder ? state.trumpCard : (hiddenTrumpCandidate || state.trumpCard),
           trumpHidden: state.trumpHidden,
           trumpReturnedToOwner: state.trumpReturnedToOwner,
-          trumpOpenedBySeat: state.trumpOpenedBy ? seatsData.findIndex(s => s.name === state.trumpOpenedBy) : -1,
+          trumpOpenedBySeat: typeof state.trumpAskSeat === 'number' ? state.trumpAskSeat : -1,
           knownVoids: intel.knownVoids.map(v => new Set(v)),
           suitCountsPlayed
         });
@@ -6983,7 +7036,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       const pkt = raw.packet;
       if (online.isHost && pkt.kind === 'LOCAL_JOIN') {
         const devId = pkt.deviceId || ('tab-' + Math.random().toString(36).slice(2, 8));
-        const assignedSeat = hostAssignSeatForDevice(devId, String(pkt.name || '').trim().slice(0, 16));
+        const assignedSeat = hostAssignSeatForDevice(devId, r88Clean(pkt.name).trim().slice(0, 16));
         if (assignedSeat !== -1) {
           seatsData[assignedSeat].away = false;
           sendRoomPacket(online.roomCode, {
@@ -7649,8 +7702,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     function hostSeatLateJoiner(entry, seatIdx) {
       const st = seatsData[seatIdx];
       if (!st || st.role !== 'Bot' || seatIdx === state.ownerSeatIdx) return false;
-      st.role = 'Human'; st.joined = true; st.away = false; st.idle = false;
-      st.name = entry.name;
+      st.role = 'Human'; st.joined = true; st.away = false; st.idle = false; st.bg = false;
+      st.name = r88Unique(entry.name, seatIdx);
       online.seatDevice[seatIdx] = entry.deviceId;
       online.waitlist = (online.waitlist || []).filter(w => w !== entry);
       online.peerConns.set(entry.conn.peer, { conn: entry.conn, seatIdx, deviceId: entry.deviceId, lastSeen: Date.now() });
@@ -7771,7 +7824,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         scheduleBotIfNeeded();
       }
       hostNotice(hold
-        ? `${st.name} is idle — a bot plays for them until they tap the screen.`
+        ? `${st.name} is ${st.bg ? 'away' : 'idle'} — a bot plays for them until they tap the screen.`
         : `${st.name} took too long — a bot made their move.`);
       refreshAllSeatViews();
       renderBidScreen();
@@ -7891,15 +7944,18 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         // joinees get 25 s to reconnect before bots cover for them
         const hold = [];
         for (let i = 0; i < 6; i++) {
-          if (i !== state.ownerSeatIdx && save.seatDevice[i] && seatsData[i].joined !== false) { hold.push(i); seatsData[i].away = false; seatsData[i].idle = false; }
+          if (i !== state.ownerSeatIdx && save.seatDevice[i] && seatsData[i].joined !== false) { hold.push(i); seatsData[i].away = false; seatsData[i].idle = false; seatsData[i].bg = false; }
         }
-        hostCreateOnlineRoom({ resumeCode: save.roomCode, seatDevice: save.seatDevice });
-        setTimeout(() => {
+        // the 25 s wait starts only after the room is really back, so friends get a fair chance to return
+        const startHold = () => setTimeout(() => {
+          if (!online.enabled || online.roomCode !== save.roomCode) return;
           const present = new Set(Array.from(online.peerConns.values()).map(e => e.seatIdx));
-          hold.forEach(i => { if (!present.has(i) && online.enabled) markSeatAway(i, 'did not reconnect'); });
+          hold.forEach(i => { if (!present.has(i)) markSeatAway(i, 'did not reconnect'); });
         }, 25000);
+        hostCreateOnlineRoom({ resumeCode: save.roomCode, seatDevice: save.seatDevice, onOpen: startHold });
         const scr = save.screen || 'lobby';
         showScreen(scr);
+        if (state.dealPhase === 'dealing') dealStep(); else if (state.dealPhase === 'revealed') finishDealing();
         const badge = document.getElementById('roomCodeBadge');
         if (badge) badge.textContent = `CODE: ${save.roomCode}`;
         renderLobby(); renderBidScreen(); renderTrickScreen(); updateTopScoreBars();
@@ -8796,7 +8852,7 @@ var R88SimBot = (function () {
     if (!court && !hidden && state.trumpCard && !played[num(state.trumpCard)]) known = num(state.trumpCard);
     var asked = -1;
     if (!court && !hidden && state.trumpAskTrick === state.trickNum) {
-      seatsData.forEach(function (x, k) { if (x.name === state.trumpOpenedBy && k === seat) asked = k; });
+      if (state.trumpAskSeat === seat) asked = seat;
     }
     return {
       seat: seat, team: team, hand: state.hands[seat].map(num), counts: counts, played: played, voids: voids,
@@ -10086,7 +10142,7 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
   function shufflePlay() {
     if (isGuest() || !online.enabled) return;
     try {
-      seatsData.forEach(function (s) { s.away = false; s.idle = false; });
+      seatsData.forEach(function (s) { s.away = false; s.idle = false; s.bg = false; });
       // follow each player with a tag so we can be sure the teams really changed (not just the seat order)
       var ids = [0, 1, 2, 3, 4, 5];
       var key = function (a) { return [a[0], a[2], a[4]].sort().join(''); };
@@ -10104,6 +10160,7 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
   function backToRoom() {
     if (isGuest()) return;
     hideGo(); try { stopReadyCountdown(); } catch (e) {}
+    try { localStorage.removeItem('r88_host_save'); localStorage.removeItem('r88_train_save'); } catch (e) {}
     waitingForPlayerConfirm = false; try { humanReadySet.clear(); } catch (e) {}
     gameOverState = false; window.__r88Rec = false;
     state.teamPenalties = { 1: 0, 2: 0 }; state.teamPts = { 1: 0, 2: 0 };
@@ -10179,7 +10236,7 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
           if (onl && s && s.role === 'Human' && s.joined !== false) {
             col = '#4ADE80';
             if (j === me) { if (navigator.onLine === false) col = '#F87171'; }
-            else if (s.away || s.weak) col = '#F87171'; else if (s.idle) col = '#FACC15';
+            else if (s.away || s.weak) col = '#F87171'; else if (s.idle || s.bg) col = '#FACC15';
           }
           if (!col) { if (d) d.remove(); return; }
           if (!d) { d = document.createElement('span'); d.className = 'r88dot'; sl.appendChild(d); }
@@ -10464,8 +10521,8 @@ body[data-r88theme]:not([data-r88theme="blue"]) #screen-verdict{background:linea
   function el(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
 
   /* ===== themes ===== */
-  var THEMES = ['movie', 'sunset', 'galaxy', 'blue', 'auto'], ROT = ['galaxy', 'movie', 'sunset'];
-  var theme = get('r88_theme', 'galaxy'); if (THEMES.indexOf(theme) < 0) theme = 'galaxy';
+  var THEMES = ['movie', 'sunset', 'galaxy', 'blue', 'auto'], ROT = ['movie', 'sunset', 'galaxy'];
+  var theme = get('r88_theme', 'movie'); if (THEMES.indexOf(theme) < 0) theme = 'movie';
   var move = get('r88_move', 'on'), autoI = Number(get('r88_auto_i', '0')) || 0, parts = [], shown = '';
   function cur() { return theme === 'auto' ? ROT[autoI % ROT.length] : theme; }
   function applyTheme() {
@@ -10558,7 +10615,7 @@ body[data-r88theme]:not([data-r88theme="blue"]) #screen-verdict{background:linea
     function mark() {
       [[th, theme], [mv, move]].forEach(function (a) { [].forEach.call(a[0].children, function (b) { b.classList.toggle('active', b.dataset.val === a[1]); }); });
     }
-    th.addEventListener('click', function (e) { var b = e.target.closest('.opt-btn'); if (!b) return; theme = b.dataset.val; set('r88_theme', theme); mark(); applyTheme(); });
+    th.addEventListener('click', function (e) { var b = e.target.closest('.opt-btn'); if (!b) return; theme = b.dataset.val; set('r88_theme', theme); if (theme === 'auto') { autoI = 0; set('r88_auto_i', '0'); } mark(); applyTheme(); });
     mv.addEventListener('click', function (e) { var b = e.target.closest('.opt-btn'); if (!b) return; move = b.dataset.val; set('r88_move', move); mark(); });
     mark();
     sync = function () {
