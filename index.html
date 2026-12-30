@@ -30,7 +30,7 @@
   setInterval(function () { var n = Date.now(), g = n - last; last = n; if (g > 1500 && document.visibilityState === 'visible') R88Log('lag', 'screen thread was busy for ' + g + ' ms'); }, 500);
 })();
 </script>
-<meta name="r88-build" content="dec30e" />
+<meta name="r88-build" content="dec30f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 30 e</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 30 f</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -2151,6 +2151,8 @@
       }
       if (msg.gameState) {
         const gs = msg.gameState;
+        const keepMyBid = !online.isHost && gs.currentTurnIdx === online.mySeatIdx && state.currentTurnIdx === gs.currentTurnIdx &&
+          state.dealerIdx === gs.dealerIdx && state.currentBid === gs.currentBid && state.highestBidderIdx === gs.highestBidderIdx;
         state.ownerSeatIdx = typeof gs.ownerSeatIdx === 'number' ? gs.ownerSeatIdx : 0;
         if (gs.chat !== undefined || !online.chatLog) online.chatLog = Array.isArray(gs.chat) ? gs.chat : [];
         if (!online.isHost) { online.vMuted = Array.isArray(gs.vmute) ? gs.vmute.slice(0, 6) : []; online.vIn = Array.isArray(gs.vin) ? gs.vin.slice(0, 6) : []; }
@@ -2163,7 +2165,7 @@
         state.bidSequence = gs.bidSequence || [];
         state.bidOrderMap = gs.bidOrderMap || {};
         state.currentBid = gs.currentBid;
-        state.selectedBid = gs.selectedBid;
+        if (!keepMyBid) state.selectedBid = online.isHost ? gs.selectedBid : (gs.highestBidderIdx === null ? 50 : Math.min(88, gs.currentBid + 1));
         state.highestBidderIdx = gs.highestBidderIdx;
         state.passedSeats = new Set(gs.passedSeats || []);
         state.courtMode = gs.courtMode;
@@ -2806,7 +2808,7 @@
       online.enabled = true;
       online.isHost = true;
       online.mySeatIdx = 0;
-      state.ownerSeatIdx = 0;
+      if (!opts.resumeCode) state.ownerSeatIdx = 0;
       if (opts.resumeCode) {
         online.roomCode = opts.resumeCode;
         online.mySeatIdx = state.ownerSeatIdx || 0;
@@ -7941,6 +7943,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         gameOverState = Boolean(save.gameOver);
         waitingForPlayerConfirm = Boolean(save.waiting);
         bidSpokenCount = Number(save.bidSpoken || 0);
+        // the owner is here again, so their own seat is never left to a bot
+        if (seatsData[state.ownerSeatIdx]) { seatsData[state.ownerSeatIdx].away = false; seatsData[state.ownerSeatIdx].idle = false; }
         // joinees get 25 s to reconnect before bots cover for them
         const hold = [];
         for (let i = 0; i < 6; i++) {
