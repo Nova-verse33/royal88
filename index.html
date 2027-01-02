@@ -30,7 +30,7 @@
   setInterval(function () { var n = Date.now(), g = n - last; last = n; if (g > 1500 && document.visibilityState === 'visible') R88Log('lag', 'screen thread was busy for ' + g + ' ms'); }, 500);
 })();
 </script>
-<meta name="r88-build" content="dec30f" />
+<meta name="r88-build" content="dec31b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1561,7 +1561,7 @@
           <button class="home-settings-link" id="btnHomeSettings">⚙ Settings</button>
         </div>
       </div>
-      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 30 f</div>
+      <div id="r88Ver" style="position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:#6b78b8;pointer-events:none;">Version dec 31 b</div>
     </section>
 
     <!-- 2. 6-SEAT LOBBY -->
@@ -1947,7 +1947,7 @@
       trickLogs: [],
       teamPts: { 1: 0, 2: 0 },
       teamPenalties: { 1: 0, 2: 0 },
-      penaltyTarget: 10,
+      penaltyTarget: (() => { try { return Math.min(99, Math.max(1, Math.round(Number(localStorage.getItem('r88_limit'))) || 10)); } catch (e) { return 10; } })(),
       botSpeedMs: 1200,
       resolvingTrick: false,
       roundOver: false,
@@ -2283,6 +2283,7 @@
       online.chat.push({ id: online.chatSeq, seat: seatIdx, name: seatsData[seatIdx].name, team: seatsData[seatIdx].team, text });
       if (online.chat.length > 60) online.chat.splice(0, online.chat.length - 60);
       broadcastLobbyAndStateNow();
+      try { saveHostSnapshot(); } catch (e) {}
       return true;
     }
     function sendChatMessage(text) {
@@ -2805,6 +2806,7 @@
         return;
       }
       teardownOnlineSession();
+      if (Array.isArray(opts.chat)) { online.chat = opts.chat.slice(); online.chatSeq = Number(opts.chatSeq || 0); }
       online.enabled = true;
       online.isHost = true;
       online.mySeatIdx = 0;
@@ -2962,7 +2964,7 @@
       online.isHost = false;
       online.roomCode = cleanCode;
       online.synced = false;
-      online.hadSync = false; online.chat = []; online.chatSeq = 0; online.chatLog = []; online.vMuted = []; online.vIn = [];
+      online.hadSync = false; online.chat = []; online.chatSeq = 0; online.chatLog = []; online.vMuted = []; online.vIn = []; online._noticeSeen = 0;
       const badge = document.getElementById('roomCodeBadge');
       if (badge) badge.textContent = `CODE: ${cleanCode}`;
       setOnlineStatus(`Connecting to room ${cleanCode}...`);
@@ -2993,6 +2995,7 @@
         isJoiningRoom = false;
         setOnlineStatus(msg);
         if (joinPopupOpen) { teardownOnlineSession(0); setJoinPopupStatus(msg, true); }
+        else { teardownOnlineSession(0); resetAfterRoomEnds(); showScreen('home'); showRoomNotice('Could not join', msg.replace(', then tap Connect again', ', then try again')); }
       };
 
       const retry = (delay) => {
@@ -3190,6 +3193,8 @@
 
     function resetAfterRoomEnds() {
       state.matchStarted = false;
+      // back to this phone's own penalty limit (a friend was showing the owner's)
+      try { state.penaltyTarget = Number(localStorage.getItem('r88_limit')) || 10; updatePenaltyUi(); } catch (e) {}
       try { hideToast(); } catch (e) {}
       seatsData.forEach(st => { st.away = false; st.idle = false; st.bg = false; });
       try { idleCtl.strikes = [0,0,0,0,0,0]; idleCtl.key = ''; } catch (e) {}
@@ -3307,7 +3312,7 @@
     // Best effort: closing the tab or app tells the others right away
     window.addEventListener('pagehide', (ev) => {
       if (ev.persisted) return;
-      if (online.enabled) { try { leaveOnlineRoom(true); } catch (e) {} }
+      if (online.enabled) { try { saveHostSnapshot(); } catch (e) {} try { leaveOnlineRoom(true); } catch (e) {} }
     });
 
 
@@ -3765,6 +3770,9 @@
           btn.addEventListener('click', () => {
             const i = Number(btn.dataset.kickIdx);
             if (i === state.ownerSeatIdx) return;
+            const who = seatsData[i].name;
+            const remove = () => {
+            if (seatsData[i].name !== who) return;
             for (const [peerId, entry] of Array.from(online.peerConns.entries())) {
               if (entry.seatIdx === i) {
                 online.seatDevice[i] = null;
@@ -3779,6 +3787,8 @@
             renderLobby();
             updateTopScoreBars();
             if (online.enabled) broadcastLobbyAndState();
+            };
+            showConfirm('Remove ' + who + '?', who + ' will be removed from the room.', 'Remove', remove, 'Cancel');
           });
         });
       }
@@ -4246,7 +4256,7 @@
     }
 
     // training match: while the "Leave this match?" box is open, dealing waits
-    function leavePopupPausesGame() { return !online.enabled && Boolean(document.getElementById('roomNoticeOverlay')); }
+    function leavePopupPausesGame() { return !online.enabled && (document.visibilityState === 'hidden' || Boolean(document.getElementById('roomNoticeOverlay'))); }
 
     function dealStep() {
       clearTimeout(dealTimer);
@@ -4365,7 +4375,7 @@
       const myTeam = (seatsData[getLocalSeatIdx()] && seatsData[getLocalSeatIdx()].team) || 1;
       const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
       const mk = id => createDeck36().find(c => c.id === id);
-      const cardBox = id => '<div style="width:52px;flex:none">' + makeCardHTML(mk(id), { highlight: false, height: 78 }) + '</div>';
+      const cardBox = id => '<div style="width:52px;flex:0 1 52px;min-width:0;overflow:hidden">' + makeCardHTML(mk(id), { highlight: false, height: 78 }) + '</div>';
       const banner = document.querySelector('#verdictTabPanel .defeat-banner');
       if (banner) {
         banner.style.background = 'linear-gradient(180deg,#8a6a16,#5b4509)'; banner.style.border = '1px solid #F4B429';
@@ -4409,6 +4419,7 @@
         window.__voidIv = setInterval(() => {
           const act = document.getElementById('screen-verdict') && document.getElementById('screen-verdict').classList.contains('active');
           if (!act || !(state.roundVerdict && state.roundVerdict.void)) { clearInterval(window.__voidIv); return; }
+          if (leavePopupPausesGame()) return;
           left -= 1;
           const b = document.getElementById('readyCountdownBtn');
           if (left <= 0) { if (isHost) r88VoidGo(); else clearInterval(window.__voidIv); }
@@ -4993,7 +5004,17 @@
       return seatsData.map((s, idx) => s.role === 'Human' ? idx : -1).filter(idx => idx !== -1);
     }
 
+    function r88Loser() {
+      const p = state.teamPenalties;
+      if (p[1] !== p[2]) return p[1] > p[2] ? 1 : 2;
+      const i = state.courtMode && state.courtCallerIdx !== null ? state.courtCallerIdx : (state.highestBidderIdx || 0);
+      const bt = (seatsData[i] && seatsData[i].team) || 1;
+      return state.roundVerdict && state.roundVerdict.wonContract ? (bt === 1 ? 2 : 1) : bt;
+    }
+    window.r88Loser = r88Loser;
+
     function renderVerdictDetailsForSyncedState() {
+      { const ex = document.getElementById('r88VoidExtra'); if (ex) ex.remove(); }
       if (state.roundVerdict && state.roundVerdict.void) { r88PaintVoid(); return; }
       const rawBidderIdx = state.highestBidderIdx !== null ? state.highestBidderIdx : 0;
       const bidderIdx = state.courtMode && state.courtCallerIdx !== null ? state.courtCallerIdx : rawBidderIdx;
@@ -5044,7 +5065,7 @@
       const banner = document.querySelector('#verdictTabPanel .defeat-banner');
       if (banner) {
         if (gameOverState) {
-          const eliminatedTeam = state.teamPenalties[1] >= state.penaltyTarget ? 1 : 2;
+          const eliminatedTeam = r88Loser();
           const winnerTeam = eliminatedTeam === 1 ? 2 : 1;
           const iWonMatch = winnerTeam === myTeam;
           banner.style.background = iWonMatch ? '#15803D' : '#B91C1C';
@@ -5268,6 +5289,7 @@
           stopReadyCountdown();
           return;
         }
+        if (leavePopupPausesGame()) return;
         readySecondsLeft -= 1;
         if (readySecondsLeft <= 0) {
           stopReadyCountdown();
@@ -5307,6 +5329,7 @@
 
     function finishRoundVerdict() {
       state.roundOver = true;
+      { const ex = document.getElementById('r88VoidExtra'); if (ex) ex.remove(); }
       const rawBidderIdx = state.highestBidderIdx !== null ? state.highestBidderIdx : 0;
       const bidderIdx = state.courtMode && state.courtCallerIdx !== null ? state.courtCallerIdx : rawBidderIdx;
       const bidderTeam = seatsData[bidderIdx].team;
@@ -5369,7 +5392,7 @@
       const banner = document.querySelector('#verdictTabPanel .defeat-banner');
       if (banner) {
         if (gameOverState) {
-          const eliminatedTeam = state.teamPenalties[1] >= state.penaltyTarget ? 1 : 2;
+          const eliminatedTeam = r88Loser();
           const winnerTeam = eliminatedTeam === 1 ? 2 : 1;
           const iWonMatch = winnerTeam === myTeam;
           banner.style.background = iWonMatch ? '#15803D' : '#B91C1C';
@@ -6984,6 +7007,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       state.timerId = setTimeout(() => {
         if (!isBotControlled(state.currentTurnIdx)) return;
         if (online.hostAway) return;
+        if (leavePopupPausesGame()) { scheduleBotIfNeeded(); return; }
         const activeSec = { id: sharedScreenId() };
         if (!activeSec.id) return;
 
@@ -7175,6 +7199,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       if (!Number.isFinite(n)) return;
       const changed = n !== Number(state.penaltyTarget);
       state.penaltyTarget = n;
+      try { localStorage.setItem('r88_limit', String(n)); } catch (e) {}
       updatePenaltyUi();
       if (changed && online.enabled && online.isHost) {
         broadcastLobbyAndState();
@@ -7664,13 +7689,14 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
     // ---- Late joiner: owner side ----
     // true while the Round Verdict page of a finished round is showing (including its 10 s review countdown)
     function lateJoinWindowOpen() {
+      if (!state.matchStarted) return Boolean(document.getElementById('screen-lobby')?.classList.contains('active'));
       if (waitingForPlayerConfirm) return true;
       const v = document.getElementById('screen-verdict');
       return Boolean(state.roundOver && v && v.classList.contains('active'));
     }
 
     function lateJoinFreeSeats() {
-      return [0, 1, 2, 3, 4, 5].filter(i => i !== state.ownerSeatIdx && seatsData[i] && seatsData[i].role === 'Bot');
+      return [0, 1, 2, 3, 4, 5].filter(i => i !== state.ownerSeatIdx && seatsData[i] && (seatsData[i].role === 'Bot' || (!state.matchStarted && seatsData[i].joined === false)));
     }
 
     function lateJoinHumansByTeam() {
@@ -7703,7 +7729,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
 
     function hostSeatLateJoiner(entry, seatIdx) {
       const st = seatsData[seatIdx];
-      if (!st || st.role !== 'Bot' || seatIdx === state.ownerSeatIdx) return false;
+      if (!st || !lateJoinFreeSeats().includes(seatIdx)) return false;
       st.role = 'Human'; st.joined = true; st.away = false; st.idle = false; st.bg = false;
       st.name = r88Unique(entry.name, seatIdx);
       online.seatDevice[seatIdx] = entry.deviceId;
@@ -7739,7 +7765,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
       title.textContent = `${entry.name} wants to join`;
       const sub = document.createElement('div');
       sub.style.cssText = 'font-size:13px;color:#E5E9FF;margin-bottom:4px;';
-      sub.textContent = free.length > 1 ? `Pick the bot seat ${entry.name} will take.` : `Only one bot seat is free, so ${entry.name} takes it.`;
+      sub.textContent = free.length > 1 ? `Pick the seat ${entry.name} will take.` : `Only one seat is free, so ${entry.name} takes it.`;
       const info = document.createElement('div');
       info.style.cssText = 'font-size:11px;color:var(--muted);margin-bottom:10px;';
       info.textContent = `Team 1 has ${h[1]} human${h[1] === 1 ? '' : 's'} · Team 2 has ${h[2]} human${h[2] === 1 ? '' : 's'}`;
@@ -7753,7 +7779,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
           const row = document.createElement('div');
           row.style.cssText = `display:flex;align-items:center;justify-content:space-between;border:2px solid ${sel ? '#F4B429' : col};background:${sel ? 'rgba(244,180,41,0.12)' : 'rgba(16,23,56,0.9)'};border-radius:10px;padding:9px 12px;margin-bottom:8px;text-align:left;cursor:pointer;`;
           const tag = free.length === 1 ? 'Only free seat' : (i === suggested ? 'Suggested – balances teams' : '');
-          row.innerHTML = `<div><div style="font-weight:800;font-size:14px;">Player ${i + 1} <span style="font-weight:600;font-size:11px;color:#B6C0E3;">· Bot</span></div><div style="font-size:11.5px;color:${col};font-weight:700;">${tn(s.team)}${tag ? ` · <span style="color:#F4B429">${tag}</span>` : ''}</div></div><div style="width:18px;height:18px;border-radius:50%;border:2px solid ${sel ? '#F4B429' : '#6b7699'};background:${sel ? '#F4B429' : 'transparent'}"></div>`;
+          row.innerHTML = `<div><div style="font-weight:800;font-size:14px;">Player ${i + 1} <span style="font-weight:600;font-size:11px;color:#B6C0E3;">· ${s.role === 'Bot' ? 'Bot' : 'Empty'}</span></div><div style="font-size:11.5px;color:${col};font-weight:700;">${tn(s.team)}${tag ? ` · <span style="color:#F4B429">${tag}</span>` : ''}</div></div><div style="width:18px;height:18px;border-radius:50%;border:2px solid ${sel ? '#F4B429' : '#6b7699'};background:${sel ? '#F4B429' : 'transparent'}"></div>`;
           row.addEventListener('click', () => { selected = i; renderRows(); });
           list.appendChild(row);
         });
@@ -7927,7 +7953,8 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
         v: 1, savedAt: Date.now(), roomCode: online.roomCode, screen: scr,
         seatsData: seatsData.map(x => ({ ...x })), seatDevice: online.seatDevice.slice(),
         state: st, humanReadySet: Array.from(humanReadySet), gameOver: gameOverState,
-        waiting: waitingForPlayerConfirm, bidSpoken: bidSpokenCount
+        waiting: waitingForPlayerConfirm, bidSpoken: bidSpokenCount,
+        teamNames: online.teamNames, chat: (online.chat || []).slice(-60), chatSeq: online.chatSeq || 0, noticeSeq: online.noticeSeq || 0
       };
       localStorage.setItem(R88_SAVE_KEY, JSON.stringify(payload));
     }
@@ -7956,7 +7983,11 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
           const present = new Set(Array.from(online.peerConns.values()).map(e => e.seatIdx));
           hold.forEach(i => { if (!present.has(i)) markSeatAway(i, 'did not reconnect'); });
         }, 25000);
-        hostCreateOnlineRoom({ resumeCode: save.roomCode, seatDevice: save.seatDevice, onOpen: startHold });
+        // team names, chat and the notice count carry on from before
+        online.teamNames = Object.assign({ 1: '', 2: '' }, save.teamNames || {});
+        online.noticeSeq = Number(save.noticeSeq || 0) + 1000; online.noticeMsg = '';
+        hostCreateOnlineRoom({ resumeCode: save.roomCode, seatDevice: save.seatDevice, chat: save.chat, chatSeq: save.chatSeq, onOpen: startHold });
+        try { refreshTeamHeads(); } catch (e) {}
         const scr = save.screen || 'lobby';
         showScreen(scr);
         if (state.dealPhase === 'dealing') dealStep(); else if (state.dealPhase === 'revealed') finishDealing();
@@ -8193,7 +8224,7 @@ function samplePossibleWorlds(seatIdx, intel, worldCount) {
           let over = false, gameWon = false;
           try { over = Boolean(gameOverState); } catch (e) {}
           if (over) {
-            const eliminated = state.teamPenalties[1] >= state.penaltyTarget ? 1 : 2;
+            const eliminated = window.r88Loser();
             gameWon = (eliminated === 1 ? 2 : 1) === myTeam();
           }
           return { roundWon, over, gameWon };
@@ -10103,7 +10134,7 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
   // ---------- 5. Game over box ----------
   function result() {
     var pen = state.teamPenalties, T = state.penaltyTarget;
-    var loser = (pen[1] >= T && pen[2] >= T) ? (pen[1] >= pen[2] ? 1 : 2) : (pen[1] >= T ? 1 : 2), winner = loser === 1 ? 2 : 1;
+    var loser = window.r88Loser(), winner = loser === 1 ? 2 : 1;
     var names = function (t) { return seatsData.filter(function (s) { return s.team === t; }).map(function (s) { return s.name; }); };
     var me = getLocalSeatIdx(), myTeam = (seatsData[me] && seatsData[me].team) || 1;
     return { winner: winner, loser: loser, win: myTeam === winner, wn: names(winner), ln: names(loser), pw: pen[winner], pl: pen[loser], T: T };
@@ -10143,9 +10174,17 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
     if (online.enabled && online.isHost) { try { broadcastLobbyAndState(); } catch (e) {} }
   }
   function playAgain() { if (isGuest()) return; startAgain(); }
+  function freeGoneSeats(asBot) {
+    seatsData.forEach(function (s, i) {
+      if (i === state.ownerSeatIdx || s.role !== 'Human' || !s.away) return;
+      s.role = asBot ? 'Bot' : 'Human'; s.joined = asBot ? true : false; s.away = false; s.idle = false; s.bg = false;
+      s.name = 'Player ' + (i + 1); if (online.seatDevice) online.seatDevice[i] = null;
+    });
+  }
   function shufflePlay() {
     if (isGuest() || !online.enabled) return;
     try {
+      freeGoneSeats(true);
       seatsData.forEach(function (s) { s.away = false; s.idle = false; s.bg = false; });
       // follow each player with a tag so we can be sure the teams really changed (not just the seat order)
       var ids = [0, 1, 2, 3, 4, 5];
@@ -10171,8 +10210,10 @@ body[data-cardsize="big"] .hand-cards-row{zoom:1.1}
     if (!online.enabled) { try { clearTimers(); } catch (e) {} showScreen('home'); return; }
     try { clearTimers(); } catch (e) {}
     state.matchStarted = false; state.roundOver = false; state.roundVerdict = null;
+    freeGoneSeats(false);
     showScreen('lobby'); try { renderLobby(); } catch (e) {}
     try { broadcastLobbyAndState(); } catch (e) {}
+    try { hostMaybePromptLateJoiners(); } catch (e) {}
   }
   function shareResult() {
     var r = result(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
